@@ -2,7 +2,7 @@
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 20px 24px;
+  padding: 18px 24px;
 }
 
 .header {
@@ -11,45 +11,55 @@
 
 .title {
   margin: 0 0 10px;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   color: #1f2328;
+}
+
+.titleLink {
+  color: #1f2328;
+}
+
+a.titleLink:hover,
+a.titleLink:focus {
+  color: #2563eb;
+}
+
+.titleIcon {
+  margin-left: 6px;
+  font-size: 13px;
+  color: #8b929c;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .meta :global(.ant-tag) {
   margin-inline-end: 0;
 }
 
-.algoTag {
+.sourceTag {
   color: #4b5563;
   background: #f3f4f6;
   border-color: #e5e7eb;
+}
+
+.dateRow {
+  font-size: 12px;
+  color: #8b929c;
+  font-variant-numeric: tabular-nums;
 }
 
 .panelLabel {
   font-weight: 500;
 }
 
-.hintRow {
+.actions {
+  margin-top: 10px;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 8px 0;
-}
-
-.hintTag {
-  flex: none;
-  margin-inline-end: 0;
-}
-
-.hintText {
-  line-height: 1.7;
-  color: #2b3137;
+  gap: 4px;
 }

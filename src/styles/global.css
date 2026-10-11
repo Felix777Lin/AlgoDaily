@@ -16,6 +16,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 记录表单：来源/链接、难度/分类、日期/解题情况 两列排布 */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
 /* 全局滚动条：纤细圆角 */
 ::-webkit-scrollbar {
   width: 8px;

@@ -1,11 +1,17 @@
+import { useMemo, useState } from 'react';
 import { Button, Empty, Tag } from 'antd';
-import { CheckCircleFilled, RollbackOutlined, ThunderboltFilled } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
-import ProblemCard from '../components/ProblemCard';
-import { problems } from '../data/problems';
-import { DIFFICULTY_COLORS, DIFFICULTY_LABELS } from '../data/types';
+import {
+  CheckCircleFilled,
+  PlusOutlined,
+  RollbackOutlined,
+  ThunderboltFilled,
+} from '@ant-design/icons';
+import RecordCard from '../components/RecordCard';
+import RecordFormModal from '../components/RecordFormModal';
+import type { SolveRecord } from '../data/types';
 import { useCheckins } from '../hooks/useCheckins';
-import { dateKeyBefore, pickDailyProblem, todayKey } from '../utils/daily';
+import { addRecord, deleteRecord, getRecords, updateRecord } from '../utils/records';
+import { dateKeyBefore, todayKey } from '../utils/daily';
 import styles from './TodayPage.module.css';
 
 function formatTodayCn(): string {
@@ -15,79 +21,131 @@ function formatTodayCn(): string {
 }
 
 export default function TodayPage() {
-  const navigate = useNavigate();
   const { checked, toggle } = useCheckins();
+  const [records, setRecords] = useState<SolveRecord[]>(() => getRecords());
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<SolveRecord | null>(null);
   const today = todayKey();
-
-  if (problems.length === 0) {
-    return <Empty description="题库准备中，敬请期待" className={styles.empty} />;
-  }
-
-  const daily = pickDailyProblem(problems, today);
   const done = checked.has(today);
 
-  const recentDays = Array.from({ length: 7 }, (_, i) => {
-    const key = dateKeyBefore(today, i);
-    return { key, problem: pickDailyProblem(problems, key), done: checked.has(key) };
-  });
+  const refresh = () => setRecords(getRecords());
+
+  const todayRecords = useMemo(
+    () => records.filter((r) => r.date === today),
+    [records, today],
+  );
+
+  const recentDays = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => {
+        const key = dateKeyBefore(today, i);
+        return { key, count: records.filter((r) => r.date === key).length, done: checked.has(key) };
+      }),
+    [records, checked, today],
+  );
+
+  const handleSubmit = (record: SolveRecord) => {
+    if (editing) {
+      updateRecord(record);
+    } else {
+      addRecord(record);
+    }
+    refresh();
+    setModalOpen(false);
+    setEditing(null);
+  };
 
   return (
     <div>
       <div className={styles.pageHeader}>
-        <h2 className={styles.pageTitle}>今日挑战</h2>
-        <p className={styles.pageDate}>{formatTodayCn()}</p>
-      </div>
-
-      <ProblemCard problem={daily} defaultOpen />
-
-      <div className={styles.checkinBar}>
-        {done ? (
-          <>
-            <Tag icon={<CheckCircleFilled />} color="success" className={styles.doneTag}>
-              今日已完成
-            </Tag>
-            <Button
-              type="text"
-              size="small"
-              icon={<RollbackOutlined />}
-              onClick={() => toggle(today)}
-            >
-              撤销打卡
-            </Button>
-          </>
-        ) : (
-          <Button type="primary" icon={<ThunderboltFilled />} onClick={() => toggle(today)}>
-            完成今日挑战，打卡
+        <div>
+          <h2 className={styles.pageTitle}>今日挑战</h2>
+          <p className={styles.pageDate}>{formatTodayCn()}</p>
+        </div>
+        <div className={styles.headerActions}>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setEditing(null);
+              setModalOpen(true);
+            }}
+          >
+            添加记录
           </Button>
-        )}
+          {done ? (
+            <>
+              <Tag icon={<CheckCircleFilled />} color="success" className={styles.doneTag}>
+                今日已打卡
+              </Tag>
+              <Button type="text" size="small" icon={<RollbackOutlined />} onClick={() => toggle(today)}>
+                撤销
+              </Button>
+            </>
+          ) : (
+            <Button icon={<ThunderboltFilled />} onClick={() => toggle(today)}>
+              打卡
+            </Button>
+          )}
+        </div>
       </div>
+
+      {todayRecords.length === 0 ? (
+        <Empty
+          description={done ? '今天已打卡，还没有添加刷题记录' : '今天还没有记录，做完题后点右上角「添加记录」归档'}
+          className={styles.empty}
+        />
+      ) : (
+        <div className={styles.list}>
+          {todayRecords.map((r) => (
+            <RecordCard
+              key={r.id}
+              record={r}
+              defaultNoteOpen
+              onEdit={(rec) => {
+                setEditing(rec);
+                setModalOpen(true);
+              }}
+              onDelete={(id) => {
+                deleteRecord(id);
+                refresh();
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       <div className={styles.recentPanel}>
         <h3 className={styles.recentTitle}>最近 7 天</h3>
         <div className={styles.recentList}>
-          {recentDays.map(({ key, problem, done: dayDone }) => (
+          {recentDays.map(({ key, count, done: dayDone }) => (
             <div key={key} className={styles.recentRow}>
               <span className={styles.recentDate}>{key}</span>
-              <span
-                className={styles.recentTitleLink}
-                onClick={() => navigate(`/problems?open=${problem.id}`)}
-              >
-                {problem.title}
+              <span className={styles.recentCount}>
+                {count > 0 ? `${count} 道题` : '—'}
               </span>
-              <Tag color={DIFFICULTY_COLORS[problem.difficulty]}>
-                {DIFFICULTY_LABELS[problem.difficulty]}
-              </Tag>
               <span className={styles.recentStatus}>
                 {dayDone ? (
                   <CheckCircleFilled className={styles.recentDone} />
                 ) : (
-                  <span className={styles.recentUndone}>未完成</span>
+                  <span className={styles.recentUndone}>未打卡</span>
                 )}
               </span>
             </div>
           ))}
         </div>
       </div>
+
+      <RecordFormModal
+        open={modalOpen}
+        initial={editing}
+        defaultDate={today}
+        onCancel={() => {
+          setModalOpen(false);
+          setEditing(null);
+        }}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }

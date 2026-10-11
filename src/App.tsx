@@ -2,7 +2,7 @@ import { Layout, Menu } from 'antd';
 import { CalendarOutlined, AppstoreOutlined, FireOutlined } from '@ant-design/icons';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import TodayPage from './pages/TodayPage';
-import ProblemsPage from './pages/ProblemsPage';
+import ArchivePage from './pages/ArchivePage';
 import CheckinPage from './pages/CheckinPage';
 import styles from './App.module.css';
 
@@ -10,7 +10,7 @@ const { Header, Content } = Layout;
 
 const NAV_ITEMS = [
   { key: '/', icon: <CalendarOutlined />, label: '今日挑战' },
-  { key: '/problems', icon: <AppstoreOutlined />, label: '题库' },
+  { key: '/archive', icon: <AppstoreOutlined />, label: '归档' },
   { key: '/checkin', icon: <FireOutlined />, label: '打卡' },
 ];
 
@@ -41,7 +41,7 @@ export default function App() {
         <div className={styles.container}>
           <Routes>
             <Route path="/" element={<TodayPage />} />
-            <Route path="/problems" element={<ProblemsPage />} />
+            <Route path="/archive" element={<ArchivePage />} />
             <Route path="/checkin" element={<CheckinPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

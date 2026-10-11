@@ -8,15 +8,19 @@
   line-height: 1.85;
 }
 
-.md h2 {
-  margin: 20px 0 10px;
+.md h1,
+.md h2,
+.md h3 {
+  margin: 18px 0 10px;
   font-size: 15px;
   font-weight: 600;
   padding-bottom: 6px;
   border-bottom: 1px solid #eceef1;
 }
 
-.md h2:first-child {
+.md h1:first-child,
+.md h2:first-child,
+.md h3:first-child {
   margin-top: 4px;
 }
 

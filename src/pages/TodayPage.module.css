@@ -1,5 +1,10 @@
 .pageHeader {
   margin-bottom: 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .pageTitle {
@@ -15,16 +20,7 @@
   color: #8b929c;
 }
 
-.empty {
-  margin-top: 80px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 60px 0;
-}
-
-.checkinBar {
-  margin-top: 16px;
+.headerActions {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -32,6 +28,20 @@
 
 .doneTag {
   margin-inline-end: 0;
+}
+
+.empty {
+  margin-top: 40px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 60px 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .recentPanel {
@@ -69,22 +79,14 @@
 
 .recentDate {
   flex: none;
-  width: 88px;
+  width: 96px;
   color: #8b929c;
   font-variant-numeric: tabular-nums;
 }
 
-.recentTitleLink {
+.recentCount {
   flex: 1;
-  color: #2563eb;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.recentTitleLink:hover {
-  text-decoration: underline;
+  color: #2b3137;
 }
 
 .recentStatus {

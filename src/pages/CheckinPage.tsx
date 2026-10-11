@@ -14,7 +14,7 @@ export default function CheckinPage() {
     <div>
       <div className={styles.pageHeader}>
         <h2 className={styles.pageTitle}>打卡</h2>
-        <p className={styles.pageSub}>完成当日的每日挑战后回来打卡，记录保存在本地浏览器</p>
+        <p className={styles.pageSub}>打卡完全手动，由你自己决定；记录保存在本地浏览器</p>
       </div>
 
       <div className={styles.statsRow}>

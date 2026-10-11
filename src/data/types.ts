@@ -1,22 +1,25 @@
-export type Category = 'sorting' | 'searching' | 'dp' | 'graph' | 'tree';
+export type Category = 'sorting' | 'searching' | 'dp' | 'graph' | 'tree' | 'other';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
-export interface Problem {
-  /** 全局唯一 id，如 'dp-knapsack-1' */
+/** 一条个人刷题记录（归档条目） */
+export interface SolveRecord {
   id: string;
+  /** 题目名称 */
   title: string;
-  category: Category;
-  /** 相关算法中文名，仅作标签展示 */
-  algo: string;
+  /** 来源：LeetCode / 洛谷 / 书本等，自由填写 */
+  source: string;
+  /** 题目链接（可选） */
+  url?: string;
   difficulty: Difficulty;
+  category: Category;
   tags: string[];
-  /** 题面，Markdown + KaTeX（$...$ / $$...$$） */
-  statement: string;
-  /** 渐进式提示 */
-  hints: string[];
-  /** 题解，Markdown + KaTeX */
-  solution: string;
+  /** 完成日期 YYYY-MM-DD */
+  date: string;
+  /** 我的解题笔记，Markdown + KaTeX（$...$ / $$...$$） */
+  note: string;
+  /** true = 独立解出；false = 看了题解 */
+  solved: boolean;
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {
@@ -25,6 +28,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   dp: '动态规划',
   graph: '图论',
   tree: '树',
+  other: '其他',
 };
 
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
@@ -38,3 +42,6 @@ export const DIFFICULTY_COLORS: Record<Difficulty, string> = {
   medium: 'orange',
   hard: 'red',
 };
+
+/** 来源快捷选项（AutoComplete 仍可自由输入） */
+export const SOURCE_PRESETS = ['LeetCode', '洛谷', 'Codeforces', '牛客网', '书本 / 教材', '其他'];
