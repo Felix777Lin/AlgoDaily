@@ -1,0 +1,66 @@
+.layout {
+  min-height: 100vh;
+  background: #f5f6f8;
+}
+
+.header {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.headerInner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.logo {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.brandName {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2328;
+  letter-spacing: 0.2px;
+}
+
+.brandSub {
+  font-size: 12px;
+  color: #8b929c;
+  margin-top: 2px;
+}
+
+.menu {
+  flex: none;
+  border-bottom: none !important;
+  background: transparent;
+  min-width: 320px;
+  justify-content: flex-end;
+}
+
+.content {
+  padding: 32px 16px 64px;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}

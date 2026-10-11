@@ -1,0 +1,55 @@
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+.header {
+  margin-bottom: 4px;
+}
+
+.title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2328;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.meta :global(.ant-tag) {
+  margin-inline-end: 0;
+}
+
+.algoTag {
+  color: #4b5563;
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+}
+
+.panelLabel {
+  font-weight: 500;
+}
+
+.hintRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.hintTag {
+  flex: none;
+  margin-inline-end: 0;
+}
+
+.hintText {
+  line-height: 1.7;
+  color: #2b3137;
+}
