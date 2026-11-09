@@ -1,50 +1,48 @@
-import { Layout, Menu } from 'antd';
-import { CalendarOutlined, AppstoreOutlined, FireOutlined } from '@ant-design/icons';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import TodayPage from './pages/TodayPage';
-import ArchivePage from './pages/ArchivePage';
-import CheckinPage from './pages/CheckinPage';
+import { lazy, Suspense, useEffect } from 'react';
+import { Layout, Spin } from 'antd';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import AppHeader from './components/layout/AppHeader';
+import { NAV_ITEMS } from './config/navigation';
 import styles from './App.module.css';
 
-const { Header, Content } = Layout;
+// 页面级代码分割：按路由懒加载，减小首屏包体
+const TodayPage = lazy(() => import('./pages/TodayPage'));
+const ArchivePage = lazy(() => import('./pages/ArchivePage'));
+const StatsPage = lazy(() => import('./pages/StatsPage'));
+const ProblemPage = lazy(() => import('./pages/ProblemPage'));
 
-const NAV_ITEMS = [
-  { key: '/', icon: <CalendarOutlined />, label: '今日挑战' },
-  { key: '/archive', icon: <AppstoreOutlined />, label: '归档' },
-  { key: '/checkin', icon: <FireOutlined />, label: '打卡' },
-];
+const { Content } = Layout;
 
+/** 应用骨架：顶部导航 + 内容容器 + 路由出口 */
 export default function App() {
-  const navigate = useNavigate();
   const { pathname } = useLocation();
+
+  // 浏览器标签页标题随页面切换
+  useEffect(() => {
+    const item = NAV_ITEMS.find((n) => n.key === pathname);
+    document.title = item ? `${item.title} · AlgoDaily` : 'AlgoDaily';
+  }, [pathname]);
 
   return (
     <Layout className={styles.layout}>
-      <Header className={styles.header}>
-        <div className={styles.headerInner}>
-          <div className={styles.brand} onClick={() => navigate('/')}>
-            <img src="/favicon.svg" alt="AlgoDaily" className={styles.logo} />
-            <span className={styles.brandName}>AlgoDaily</span>
-            <span className={styles.brandSub}>每日算法挑战</span>
-          </div>
-          <Menu
-            mode="horizontal"
-            selectedKeys={[pathname]}
-            items={NAV_ITEMS}
-            onClick={({ key }) => navigate(key)}
-            className={styles.menu}
-            disabledOverflow
-          />
-        </div>
-      </Header>
+      <AppHeader />
       <Content className={styles.content}>
         <div className={styles.container}>
-          <Routes>
-            <Route path="/" element={<TodayPage />} />
-            <Route path="/archive" element={<ArchivePage />} />
-            <Route path="/checkin" element={<CheckinPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense
+            fallback={
+              <div className={styles.routeLoading}>
+                <Spin size="large" />
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<TodayPage />} />
+              <Route path="/archive" element={<ArchivePage />} />
+              <Route path="/stats" element={<StatsPage />} />
+              <Route path="/problems/:problemId" element={<ProblemPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </div>
       </Content>
     </Layout>

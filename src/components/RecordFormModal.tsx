@@ -3,7 +3,7 @@ import { DatePicker, AutoComplete, Form, Input, Modal, Select, Switch } from 'an
 import dayjs, { type Dayjs } from 'dayjs';
 import type { SolveRecord } from '../data/types';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS, SOURCE_PRESETS } from '../data/types';
-import { newRecordId } from '../utils/records';
+import { newRecordId } from '../api/client';
 import { todayKey } from '../utils/daily';
 
 interface Props {

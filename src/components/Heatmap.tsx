@@ -1,96 +1,79 @@
 import { useMemo } from 'react';
-import { formatDate, todayKey } from '../utils/daily';
+import { ActivityCalendar, type Activity } from 'react-activity-calendar';
+import 'react-activity-calendar/tooltips.css';
+import { formatDate } from '../utils/daily';
 import styles from './Heatmap.module.css';
 
 interface Props {
-  /** 已打卡日期集合（YYYY-MM-DD） */
-  checked: Set<string>;
-  /** 展示的周数，默认最近 26 周（半年） */
-  weeks?: number;
+  /**
+   * 每日次数表：日期键 YYYY-MM-DD → 当天次数（如刷题数、GitHub 提交数）。
+   * 未出现在表中的日期视为 0，不做任何推断或补数。
+   */
+  counts: Record<string, number>;
+  /** 展示的自然年（1 月 1 日 ~ 12 月 31 日），默认当前年 */
+  year?: number;
 }
 
-const WEEKDAY_LABELS = ['', '一', '', '三', '', '五', ''];
+/** 色阶取 antd blue 色板（blue-2/3/5/6），与全局主色一致；0 档为 GitHub 空格色 */
+const THEME = {
+  light: ['#ebedf0', '#bae0ff', '#91caff', '#4096ff', '#1677ff'],
+};
 
-interface Cell {
-  dateKey: string;
-  dayOfMonth: number;
-  month: number;
-  future: boolean;
+/** 次数 → 档位（0=无记录；1/2-3/4-6/7+ 四档递进） */
+function levelOf(count: number): 0 | 1 | 2 | 3 | 4 {
+  if (count <= 0) return 0;
+  if (count === 1) return 1;
+  if (count <= 3) return 2;
+  if (count <= 6) return 3;
+  return 4;
 }
 
-export default function Heatmap({ checked, weeks = 26 }: Props) {
-  const { columns, monthLabels } = useMemo(() => {
-    const today = todayKey();
-    const now = new Date();
-    // 今天所在周的周一（周一为一周之首）
-    const dow = (now.getDay() + 6) % 7;
-    const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow - (weeks - 1) * 7);
-
-    const cols: Cell[][] = [];
-    for (let w = 0; w < weeks; w++) {
-      const col: Cell[] = [];
-      for (let d = 0; d < 7; d++) {
-        col.push({
-          dateKey: formatDate(cursor),
-          dayOfMonth: cursor.getDate(),
-          month: cursor.getMonth() + 1,
-          future: formatDate(cursor) > today,
-        });
-        cursor.setDate(cursor.getDate() + 1);
-      }
-      cols.push(col);
+/**
+ * 刷题热力图：GitHub 风格贡献日历的「自然年」视图，全部渲染能力
+ * （周一对齐、月份标签、tooltip、图例、窄屏滚动）均交给成熟库
+ * react-activity-calendar，本组件只负责把全年日期与次数合并成库要求的数组。
+ * 今天之后的未来日期为 0 档灰格；年初/年末不足一周的留白由库按周列自动处理。
+ */
+export default function Heatmap({ counts, year = new Date().getFullYear() }: Props) {
+  const data = useMemo<Activity[]>(() => {
+    const list: Activity[] = [];
+    const cursor = new Date(year, 0, 1);
+    const end = new Date(year, 11, 31);
+    while (cursor <= end) {
+      const date = formatDate(cursor);
+      const count = counts[date] ?? 0;
+      list.push({ date, count, level: levelOf(count) });
+      cursor.setDate(cursor.getDate() + 1);
     }
-
-    // 月份标签：每列内第一次出现「1 号」时标出该月；否则沿用列首月份变化
-    const labels: string[] = [];
-    let prevMonth = -1;
-    for (const col of cols) {
-      const anchor = col.find((c) => c.dayOfMonth === 1) ?? col[0];
-      if (anchor.month !== prevMonth) {
-        labels.push(`${anchor.month}月`);
-        prevMonth = anchor.month;
-      } else {
-        labels.push('');
-      }
-    }
-    return { columns: cols, monthLabels: labels };
-  }, [checked, weeks]);
+    return list;
+  }, [counts, year]);
 
   return (
-    <div>
-      <div className={styles.wrap}>
-        <div className={styles.weekdayCol}>
-          <div className={styles.monthLabel} />
-          {WEEKDAY_LABELS.map((label, i) => (
-            <div key={i} className={styles.weekday}>
-              {label}
-            </div>
-          ))}
-        </div>
-        <div className={styles.weeks}>
-          {columns.map((col, w) => (
-            <div key={w} className={styles.weekCol}>
-              <div className={styles.monthLabel}>{monthLabels[w]}</div>
-              {col.map((cell) => (
-                <div
-                  key={cell.dateKey}
-                  className={[
-                    styles.cell,
-                    cell.future ? styles.future : checked.has(cell.dateKey) ? styles.done : '',
-                  ].join(' ')}
-                  title={`${cell.dateKey}${cell.future ? '' : checked.has(cell.dateKey) ? ' · 已完成' : ' · 未完成'}`}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className={styles.legend}>
-        <span className={styles.legendText}>未完成</span>
-        <span className={`${styles.cell} ${styles.legendCell}`} />
-        <span className={`${styles.cell} ${styles.done} ${styles.legendCell}`} />
-        <span className={styles.legendText}>已完成</span>
-      </div>
-    </div>
+    <ActivityCalendar
+      data={data}
+      colorScheme="light"
+      theme={THEME}
+      weekStart={1}
+      blockSize={11}
+      blockMargin={3}
+      blockRadius={2}
+      fontSize={12}
+      showWeekdayLabels={['mon', 'wed', 'fri']}
+      labels={{
+        weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+        months: [
+          '1月', '2月', '3月', '4月', '5月', '6月',
+          '7月', '8月', '9月', '10月', '11月', '12月',
+        ],
+        totalCount: '共 {{count}} 次',
+        legend: { less: '少', more: '多' },
+      }}
+      tooltips={{
+        activity: {
+          text: (a) => `${a.date} · ${a.count > 0 ? `${a.count} 次` : '无记录'}`,
+        },
+      }}
+      className={styles.calendar}
+    />
   );
 }

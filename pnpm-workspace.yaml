@@ -1,8 +1,14 @@
 packages:
   - .
+  - server
 
 allowBuilds:
   esbuild: true
 
 onlyBuiltDependencies:
   - esbuild
+
+# style-to-js 1.0.0 的 CJS 导出（exports.default + __esModule）在 ESM 默认导入互操作下
+# 解析为模块整体而非函数，导致 KaTeX 内联样式被 react-markdown 静默丢弃（公式上下标错位）
+overrides:
+  style-to-js: 1.1.21

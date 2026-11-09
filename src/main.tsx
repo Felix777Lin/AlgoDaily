@@ -14,7 +14,8 @@ createRoot(document.getElementById('root')!).render(
       locale={zhCN}
       theme={{
         token: {
-          colorPrimary: '#2563eb',
+          // 配色用 antd 默认方案（主蓝 #1677ff），不自造色；
+          // 自写样式的颜色见 styles/global.css 的语义变量（值同 antd token）
           borderRadius: 8,
         },
       }}

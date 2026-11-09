@@ -37,10 +37,11 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   hard: '困难',
 };
 
+/** 难度色对标 Codeforces rating 官方色：pupil 绿 / expert 蓝 / candidate master 紫 */
 export const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  easy: 'green',
-  medium: 'orange',
-  hard: 'red',
+  easy: '#008000',
+  medium: '#0000FF',
+  hard: '#AA00AA',
 };
 
 /** 来源快捷选项（AutoComplete 仍可自由输入） */

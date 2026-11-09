@@ -1,0 +1,85 @@
+.header {
+  background: var(--color-bg-container);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.logo {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.brandName {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: 0.2px;
+}
+
+.brandSub {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-top: 2px;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu {
+  flex: none;
+  border-bottom: none !important;
+  background: transparent;
+  min-width: 320px;
+  justify-content: flex-end;
+}
+
+/* 蓝色下划线默认贴导航栏底边，上移到文字下方并留 6px 空隙。
+   菜单项高 = controlHeightLG(40) * 1.15 = 46px，14px 文字居中后墨迹底约在 y=30，
+   bottom: 8px 使 2px 线位于 y≈36-38，与文字留出 6px 空隙。
+   注意 .menu 与 antd 的类挂在同一个 <ul> 元素上（非父子关系），
+   故 local 类与 :global 类同元素连写；5 个类特异性确保压过 antd 源规则 */
+.menu:global(.ant-menu.ant-menu-root.ant-menu-horizontal) > :global(.ant-menu-item)::after {
+  bottom: 8px;
+}
+
+.githubLink {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 20px;
+  color: var(--color-text);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.githubLink:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}

@@ -1,3 +1,32 @@
+/* ============================================================
+   颜色方案（单一事实源：antd v5 默认浅色 token）
+   - 所有 CSS Modules 一律引用下方变量，禁止硬编码色值
+   - 变量命名对齐 antd token 语义，注释即映射表
+   - 将来做暗色切换：只需在 html[data-theme='dark'] 块里覆写
+     本组变量（值取 antd darkAlgorithm 对应 token）+ 切换
+     ConfigProvider theme.algorithm，CSS 零改动
+   ============================================================ */
+:root {
+  --color-primary: #1677ff;             /* colorPrimary */
+  --color-primary-bg: #e6f4ff;          /* colorPrimaryBg（主色浅底） */
+  --color-primary-bg-hover: #bae0ff;    /* colorPrimaryBgHover（主色浅底悬停） */
+  --color-primary-border: #91caff;      /* colorPrimaryBorder（主色描边） */
+  --color-bg-layout: #f5f5f5;           /* colorBgLayout（页面底色） */
+  --color-bg-container: #ffffff;        /* colorBgContainer（卡片/面板） */
+  --color-text: rgba(0, 0, 0, 0.88);    /* colorText（主文字） */
+  --color-text-secondary: rgba(0, 0, 0, 0.65);  /* colorTextSecondary */
+  --color-text-tertiary: rgba(0, 0, 0, 0.45);   /* colorTextTertiary（日期/副标题） */
+  --color-text-quaternary: rgba(0, 0, 0, 0.25); /* colorTextQuaternary（弱提示） */
+  --color-border: #f0f0f0;              /* colorBorderSecondary（卡片描边/分隔线） */
+  --color-fill-tertiary: rgba(0, 0, 0, 0.06);   /* colorFillTertiary（标签底/引用底） */
+  --color-fill-quaternary: rgba(0, 0, 0, 0.04); /* colorFillQuaternary（轨道/代码底） */
+  --color-success: #52c41a;             /* colorSuccess */
+  --color-warning: #faad14;             /* colorWarning */
+  --color-warning-bg: #fffbe6;          /* colorWarningBg（警告浅底） */
+  --color-warning-border: #ffe58f;      /* colorWarningBorder（警告描边） */
+  --color-error: #ff4d4f;               /* colorError */
+}
+
 * {
   box-sizing: border-box;
 }
@@ -11,8 +40,8 @@ body {
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  background: #f5f6f8;
-  color: #1f2328;
+  background: var(--color-bg-layout);
+  color: var(--color-text);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -23,7 +52,7 @@ body {
   gap: 0 16px;
 }
 
-/* 全局滚动条：纤细圆角 */
+/* 全局滚动条：纤细圆角（用文字弱色变量，暗色下自动反色） */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -34,10 +63,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c9ced6;
+  background: var(--color-text-quaternary);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #aab2bd;
+  background: var(--color-text-tertiary);
 }

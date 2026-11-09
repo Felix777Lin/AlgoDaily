@@ -7,7 +7,7 @@ import {
 } from '@ant-design/icons';
 import type { SolveRecord } from '../data/types';
 import { CATEGORY_LABELS, DIFFICULTY_COLORS, DIFFICULTY_LABELS } from '../data/types';
-import NoteMarkdown from './NoteMarkdown';
+import Markdown from './Markdown';
 import styles from './RecordCard.module.css';
 
 interface Props {
@@ -16,6 +16,10 @@ interface Props {
   defaultNoteOpen?: boolean;
   onEdit?: (record: SolveRecord) => void;
   onDelete?: (id: string) => void;
+  /** 传入后分类标签可点击（归档页用于筛选） */
+  onCategoryClick?: (cat: SolveRecord['category']) => void;
+  /** 传入后标签可点击（归档页用于筛选，今日页跳归档带标签） */
+  onTagClick?: (tag: string) => void;
 }
 
 export default function RecordCard({
@@ -23,6 +27,8 @@ export default function RecordCard({
   defaultNoteOpen = false,
   onEdit,
   onDelete,
+  onCategoryClick,
+  onTagClick,
 }: Props) {
   const title = record.url ? (
     <a href={record.url} target="_blank" rel="noreferrer" className={styles.titleLink}>
@@ -41,16 +47,43 @@ export default function RecordCard({
           <Tag color={record.solved ? 'green' : 'orange'}>
             {record.solved ? '独立解出' : '看了题解'}
           </Tag>
-          <Tag color={DIFFICULTY_COLORS[record.difficulty]}>
+          <Tag
+            style={{
+              color: DIFFICULTY_COLORS[record.difficulty],
+              borderColor: `${DIFFICULTY_COLORS[record.difficulty]}59`,
+              backgroundColor: `${DIFFICULTY_COLORS[record.difficulty]}14`,
+              fontWeight: 600,
+            }}
+          >
             {DIFFICULTY_LABELS[record.difficulty]}
           </Tag>
-          <Tag color="geekblue">{CATEGORY_LABELS[record.category]}</Tag>
-          <Tag className={styles.sourceTag}>{record.source}</Tag>
-          {record.tags.map((t) => (
-            <Tag key={t} color="default">
-              {t}
+          {onCategoryClick ? (
+            <Tag
+              color="geekblue"
+              className={styles.tagClickable}
+              onClick={() => onCategoryClick(record.category)}
+            >
+              {CATEGORY_LABELS[record.category]}
             </Tag>
-          ))}
+          ) : (
+            <Tag color="geekblue">{CATEGORY_LABELS[record.category]}</Tag>
+          )}
+          <Tag className={styles.sourceTag}>{record.source}</Tag>
+          {record.tags.map((t) =>
+            onTagClick ? (
+              <Tag
+                key={t}
+                className={styles.tagClickable}
+                onClick={() => onTagClick(t)}
+              >
+                {t}
+              </Tag>
+            ) : (
+              <Tag key={t} color="default">
+                {t}
+              </Tag>
+            ),
+          )}
         </div>
         <div className={styles.dateRow}>{record.date}</div>
       </div>
@@ -65,7 +98,7 @@ export default function RecordCard({
                   <BookOutlined /> 我的笔记
                 </span>
               ),
-              children: <NoteMarkdown text={record.note} />,
+              children: <Markdown content={record.note} />,
             },
           ]}
           defaultActiveKey={defaultNoteOpen ? ['note'] : []}

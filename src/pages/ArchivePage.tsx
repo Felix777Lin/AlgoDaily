@@ -1,26 +1,21 @@
-import { useMemo, useState } from 'react';
-import { Button, Empty, Segmented, Select } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { useEffect, useMemo, useState } from 'react';
+import { Button, Empty, Input, Select, message } from 'antd';
+import { PlusOutlined, SearchOutlined, TagsOutlined, AppstoreOutlined } from '@ant-design/icons';
+import { useSearchParams } from 'react-router-dom';
 import RecordCard from '../components/RecordCard';
 import RecordFormModal from '../components/RecordFormModal';
+import PageHeader from '../components/common/PageHeader';
+import PageStatus from '../components/common/PageStatus';
 import type { Category, Difficulty, SolveRecord } from '../data/types';
 import { CATEGORY_LABELS } from '../data/types';
-import {
-  addRecord,
-  deleteRecord,
-  getRecords,
-  updateRecord,
-} from '../utils/records';
+import { useRecords } from '../hooks/useRecords';
+import { errMsg } from '../utils/error';
 import { todayKey } from '../utils/daily';
 import styles from './ArchivePage.module.css';
 
-type CategoryFilter = Category | 'all';
 type DifficultyFilter = Difficulty | 'all';
 
-const CATEGORY_OPTIONS = [
-  { label: '全部', value: 'all' },
-  ...Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ label, value })),
-];
+const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ label, value }));
 
 const DIFFICULTY_OPTIONS = [
   { label: '全部难度', value: 'all' },
@@ -37,23 +32,65 @@ function monthLabel(ym: string): string {
 }
 
 export default function ArchivePage() {
-  const [records, setRecords] = useState<SolveRecord[]>(() => getRecords());
-  const [category, setCategory] = useState<CategoryFilter>('all');
+  const { records, loading, error, submitRecord, deleteRecord } = useRecords();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // 分类：多选，初始值来自 URL（?cat=dp&cat=graph）
+  const [selectedCats, setSelectedCats] = useState<Category[]>(() =>
+    searchParams.getAll('cat') as Category[],
+  );
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('all');
+  const [keyword, setKeyword] = useState('');
+  // 标签筛选：初始值来自 URL（今日页点击标签跳转 /archive?tag=xxx）
+  const [selectedTags, setSelectedTags] = useState<string[]>(() => searchParams.getAll('tag'));
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<SolveRecord | null>(null);
 
-  const refresh = () => setRecords(getRecords());
+  // 筛选变化写回 URL，刷新/分享后仍保留筛选
+  useEffect(() => {
+    const params = new URLSearchParams();
+    selectedCats.forEach((c) => params.append('cat', c));
+    selectedTags.forEach((t) => params.append('tag', t));
+    setSearchParams(params);
+  }, [selectedCats, selectedTags, setSearchParams]);
 
-  const filtered = useMemo(
-    () =>
-      records.filter(
-        (r) =>
-          (category === 'all' || r.category === category) &&
-          (difficulty === 'all' || r.difficulty === difficulty),
-      ),
-    [records, category, difficulty],
-  );
+  const filtered = useMemo(() => {
+    const kw = keyword.trim().toLowerCase();
+    return records.filter(
+      (r) =>
+        // 分类：多选 OR（只要命中一个即保留；空数组 = 全部）
+        (selectedCats.length === 0 || selectedCats.includes(r.category)) &&
+        (difficulty === 'all' || r.difficulty === difficulty) &&
+        // 标签：须同时包含所有选中标签（AND 语义）
+        selectedTags.every((t) => r.tags.includes(t)) &&
+        // 关键词：标题 / 标签 / 来源 / 笔记，不区分大小写
+        (kw === '' ||
+          r.title.toLowerCase().includes(kw) ||
+          r.source.toLowerCase().includes(kw) ||
+          (r.note ?? '').toLowerCase().includes(kw) ||
+          r.tags.some((t) => t.toLowerCase().includes(kw))),
+    );
+  }, [records, selectedCats, difficulty, selectedTags, keyword]);
+
+  // 全部出现过的标签（去重排序），作为筛选下拉选项
+  const tagOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of records) for (const t of r.tags) set.add(t);
+    return [...set].sort((a, b) => a.localeCompare(b)).map((t) => ({ label: t, value: t }));
+  }, [records]);
+
+  /** 点击卡片上的标签 = 勾选/取消该筛选 */
+  const handleTagClick = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
+  };
+
+  /** 点击卡片上的分类 = 勾选/取消该筛选 */
+  const handleCategoryClick = (cat: Category) => {
+    setSelectedCats((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
+    );
+  };
 
   // 按月份分组，月份降序，组内按日期降序
   const groups = useMemo(() => {
@@ -73,32 +110,79 @@ export default function ArchivePage() {
 
   const solvedCount = records.filter((r) => r.solved).length;
 
+  const handleSubmit = async (record: SolveRecord) => {
+    try {
+      await submitRecord(record, !!editing);
+      setModalOpen(false);
+      setEditing(null);
+    } catch (e) {
+      message.error(errMsg(e, '保存失败'));
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteRecord(id);
+    } catch (e) {
+      message.error(errMsg(e, '删除失败'));
+    }
+  };
+
+  if (loading) {
+    return <PageStatus loading />;
+  }
+
   return (
     <div>
-      <div className={styles.pageHeader}>
-        <div>
-          <h2 className={styles.pageTitle}>归档</h2>
-          <p className={styles.pageSub}>
-            共 {records.length} 条记录 · 独立解出 {solvedCount} 条
-          </p>
-        </div>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => {
-            setEditing(null);
-            setModalOpen(true);
-          }}
-        >
-          添加记录
-        </Button>
-      </div>
+      <PageHeader
+        title="归档"
+        sub={`共 ${records.length} 条记录 · 独立解出 ${solvedCount} 条`}
+        actions={
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setEditing(null);
+              setModalOpen(true);
+            }}
+          >
+            添加记录
+          </Button>
+        }
+      />
+
+      <PageStatus error={error} />
 
       <div className={styles.toolbar}>
-        <Segmented
+        <Select
+          mode="multiple"
+          allowClear
+          prefix={<AppstoreOutlined />}
+          placeholder="按分类筛选"
           options={CATEGORY_OPTIONS}
-          value={category}
-          onChange={(v) => setCategory(v as CategoryFilter)}
+          value={selectedCats}
+          onChange={(v) => setSelectedCats(v as Category[])}
+          maxTagCount="responsive"
+          className={styles.catSelect}
+        />
+        <Input
+          allowClear
+          prefix={<SearchOutlined />}
+          placeholder="搜索标题 / 标签 / 来源 / 笔记"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          className={styles.searchInput}
+        />
+        <Select
+          mode="multiple"
+          allowClear
+          prefix={<TagsOutlined />}
+          placeholder="按标签筛选"
+          options={tagOptions}
+          value={selectedTags}
+          onChange={(v) => setSelectedTags(v as string[])}
+          maxTagCount="responsive"
+          className={styles.tagSelect}
         />
         <Select
           options={DIFFICULTY_OPTIONS}
@@ -125,14 +209,13 @@ export default function ArchivePage() {
                 <RecordCard
                   key={r.id}
                   record={r}
+                  onCategoryClick={handleCategoryClick}
+                  onTagClick={handleTagClick}
                   onEdit={(rec) => {
                     setEditing(rec);
                     setModalOpen(true);
                   }}
-                  onDelete={(id) => {
-                    deleteRecord(id);
-                    refresh();
-                  }}
+                  onDelete={handleDelete}
                 />
               ))}
             </div>
@@ -148,16 +231,7 @@ export default function ArchivePage() {
           setModalOpen(false);
           setEditing(null);
         }}
-        onSubmit={(record) => {
-          if (editing) {
-            updateRecord(record);
-          } else {
-            addRecord(record);
-          }
-          refresh();
-          setModalOpen(false);
-          setEditing(null);
-        }}
+        onSubmit={handleSubmit}
       />
     </div>
   );
