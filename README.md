@@ -136,6 +136,72 @@ pnpm dev
 
 `checkins` 表（每日打卡）：`date`（date，主键，一天最多一条）、`created_at`（timestamp，默认当前时间）。
 
+## 数据备份与恢复
+
+刷题记录（`records`）和打卡（`checkins`）存在本地 MySQL 里，**不会随 git 同步**。换电脑或重装系统后，代码从 GitHub 拉回，数据需要手动恢复。题库（`src/data/problems/*.md`）和前端代码是纯文本，随仓库走。
+
+### 备份（在旧电脑上执行）
+
+推荐直接导出两张表为 JSON：
+
+```bash
+# 导出全部记录和打卡（空库也会得到空数组，安全）
+curl http://localhost:8787/api/records -o records.json
+curl http://localhost:8787/api/checkins -o checkins.json
+```
+
+或者用 mysqldump（包含建表语句和数据，适合库级别迁移）：
+
+```bash
+mysqldump -u algodaily -p AlgoDaily > algodaily-backup.sql
+```
+
+把 `records.json` + `checkins.json` 或 `algodaily-backup.sql` 存到云盘、U 盘或仓库外的私有地方。
+
+### 恢复（在新电脑上执行）
+
+完成"快速开始"的三步（装依赖 → 建库建账号 → 建表 → 启动服务）后，选择一种方式导入：
+
+**方式一：JSON 导入（推荐，幂等）**
+
+```bash
+# 用 /api/migrate 接口，重复执行不会产生重复数据
+curl -X POST http://localhost:8787/api/migrate \
+  -H 'Content-Type: application/json' \
+  -d '{"records": [...records.json 数组内容...], "checkins": ["2026-11-06", "2026-11-05"]}'
+```
+
+**方式二：mysqldump 导入**
+
+```bash
+mysql -u algodaily -p AlgoDaily < algodaily-backup.sql
+```
+
+**方式三：前端 localStorage 一键迁移**
+
+浏览器访问首页 `/`，如果 localStorage 里有旧版数据会自动弹出迁移提示，点确认即可批量写入数据库。
+
+### 在另一台电脑完整部署（最短路径）
+
+```bash
+# 1. 拉代码
+git clone <your-github-repo-url> AlgoDaily && cd AlgoDaily
+
+# 2. 安装依赖（pnpm workspace 含根目录和 server）
+pnpm install
+
+# 3. 首次初始化：建库、建专用账号、写入 server/.env
+cd server && npx tsx scripts/init.mts && cd ..
+
+# 4. 建表
+pnpm db:push
+
+# 5. 启动
+pnpm dev
+
+# 6. 打开浏览器 → 恢复数据（备份 JSON 通过 /api/migrate 导入）
+```
+
 ## 已知限制
 
 - **题库正文大量缺失**：`src/data/problems/` 共 54 篇 Markdown，其中 52 篇只有 frontmatter、正文为空（实测统计）。首页选题只会从正文非空的题目中抽取；若全部为空则退回全量，此时详情页给出「题面待收录」提示与原题链接。
