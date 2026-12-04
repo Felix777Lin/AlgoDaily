@@ -1,6 +1,6 @@
 # AlgoDaily
 
-个人算法题解归档站点。每天按日期从内置题库中确定性抽一道题作为练习入口，做过的题目按日期归档，支持分类、标签筛选与统计。
+个人算法题解归档静态站点。每天在比赛仓库的日期目录中提交题解代码，同步后按日期归档，支持分类、标签筛选与统计。
 
 **纯静态站点**：没有后端、没有数据库。刷题记录就是仓库里的 Markdown 文件，构建时被打包进前端，推送到远程仓库后由 Cloudflare Pages 自动构建发布。
 
@@ -20,8 +20,6 @@
 .
 ├── src/
 │   ├── data/
-│   │   ├── problems/*.md       题库（构建期打包进前端）
-│   │   ├── problems.ts         题库加载、frontmatter 解析、每日确定性选题
 │   │   ├── records/*.md        手写刷题记录与题解
 │   │   ├── generated/          sync-daily 自动生成的日常刷题元数据（勿手改）
 │   │   ├── records.ts          记录合并、按日期排序
@@ -29,7 +27,7 @@
 │   ├── components/             热力图、记录卡片、Markdown 渲染等通用组件
 │   ├── config/navigation.tsx   导航 / 路由元数据
 │   ├── hooks/                  useRecords（只读）
-│   ├── pages/                  首页 / 归档 / 统计 / 题面详情
+│   ├── pages/                  首页 / 归档 / 统计
 │   └── utils/                  日期键、热力图
 ├── public/_redirects           Cloudflare Pages 的 SPA 回退规则
 ├── public/daily/code/          日常刷题代码（sync-daily 生成，按需加载）
@@ -151,18 +149,16 @@ pnpm sync:daily
    - Framework preset：Vite
    - Build command：`pnpm build`
    - Build output directory：`dist`
-4. 保存并部署。`public/_redirects` 已包含 `/* /index.html 200`，直接访问 `/archive`、`/stats`、`/problems/xxx` 不会 404。
+4. 保存并部署。`public/_redirects` 已包含 `/* /index.html 200`，直接访问 `/archive`、`/stats` 不会 404。
 
 ## 功能模块
 
 - **首页 `/`**：展示今天的日期、年度热力图，以及按日期分组、支持无限滚动的刷题记录。
-- **题面详情 `/problems/:problemId`**：渲染题面 Markdown，支持 KaTeX 公式与代码高亮，展示来源、难度、时间/内存限制等元信息；正文缺失时给出「题面待收录」提示与原题链接。
 - **归档 `/archive`**：按月份分组、按日期排列的紧凑时间线，代码/笔记在右侧抽屉查看；支持分类多选、关键词、标签筛选，筛选条件写回 URL。
 - **统计 `/stats`**：按年份切换热力图，并统计刷题总数、独立解出、题目来源、涉及分类，以及分类分布。
 
 ## 已知限制
 
-- **题库正文大量缺失**：`src/data/problems/` 共 54 篇 Markdown，其中 52 篇只有 frontmatter、正文为空（实测统计）。首页选题只会从正文非空的题目中抽取；若全部为空则退回全量，此时详情页给出「题面待收录」提示与原题链接。
 - **页面内不能新增/编辑记录**：所有数据变更都走 git；网页只读。
 - **同步记录的信息有限**：日常刷题记录的标题使用文件名（题号），未配置 `daily-meta.json` 时分类为 `other`，日期取自日期文件夹名。
 - **每次更新需要重新构建**：记录随构建打包，改完 Markdown 要提交推送才会生效。

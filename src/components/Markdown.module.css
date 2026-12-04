@@ -36,8 +36,7 @@
   line-height: 1.8;
 }
 
-.note pre,
-.problem pre {
+.note pre {
   margin: 12px 0;
   padding: 14px 16px;
   background: var(--color-fill-quaternary);
@@ -48,8 +47,7 @@
   font-family: var(--font-mono);
 }
 
-.note code,
-.problem code {
+.note code {
   padding: 2px 6px;
   background: var(--color-fill-tertiary);
   border-radius: 4px;
@@ -57,8 +55,7 @@
   font-size: 13px;
 }
 
-.note pre code,
-.problem pre code {
+.note pre code {
   padding: 0;
   background: transparent;
   font-family: var(--font-mono);
@@ -71,48 +68,3 @@
   padding: 4px 0;
 }
 
-/* ===== 题面变体 ===== */
-.problem {
-  font-size: 16px;
-  line-height: 1.85;
-  color: var(--color-text);
-}
-
-/* 小节标题（题目描述/输入/输出）——小号灰色，Codeforces 风格 */
-.sectionTitle {
-  margin: 28px 0 12px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-tertiary);
-  letter-spacing: 0.5px;
-}
-
-.subSectionTitle {
-  margin: 20px 0 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-tertiary);
-  letter-spacing: 0.5px;
-}
-
-/* 中文翻译引用块：左侧竖线 + 浅底 + 稍小灰字 */
-.translation {
-  margin: 12px 0 20px;
-  padding: 12px 18px;
-  border-left: 3px solid var(--color-border);
-  background: var(--color-fill-quaternary);
-  border-radius: 0 8px 8px 0;
-  font-size: 14px;
-  line-height: 1.9;
-  color: var(--color-text-secondary);
-}
-
-.problem :global(.katex-display) {
-  margin: 20px 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-.problem p {
-  margin: 0 0 16px;
-}

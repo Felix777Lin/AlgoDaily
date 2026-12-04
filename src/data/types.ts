@@ -1,8 +1,5 @@
 export type Category = 'sorting' | 'searching' | 'dp' | 'graph' | 'tree' | 'other';
 
-/** 题库题面的难度（仅题面使用，刷题记录不再有难度字段） */
-export type Difficulty = 'easy' | 'medium' | 'hard';
-
 /** 一条个人刷题记录（归档条目） */
 export interface SolveRecord {
   id: string;
@@ -32,19 +29,3 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   tree: '树',
   other: '其他',
 };
-
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  easy: '简单',
-  medium: '中等',
-  hard: '困难',
-};
-
-/** 难度色对标 Codeforces rating 官方色：pupil 绿 / expert 蓝 / candidate master 紫 */
-export const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  easy: '#008000',
-  medium: '#0000FF',
-  hard: '#AA00AA',
-};
-
-/** 来源快捷选项（AutoComplete 仍可自由输入） */
-export const SOURCE_PRESETS = ['LeetCode', '洛谷', 'Codeforces', '牛客网', '书本 / 教材', '其他'];

@@ -9,7 +9,6 @@ import styles from './App.module.css';
 const TodayPage = lazy(() => import('./pages/TodayPage'));
 const ArchivePage = lazy(() => import('./pages/ArchivePage'));
 const StatsPage = lazy(() => import('./pages/StatsPage'));
-const ProblemPage = lazy(() => import('./pages/ProblemPage'));
 
 const { Content } = Layout;
 
@@ -39,7 +38,6 @@ export default function App() {
               <Route path="/" element={<TodayPage />} />
               <Route path="/archive" element={<ArchivePage />} />
               <Route path="/stats" element={<StatsPage />} />
-              <Route path="/problems/:problemId" element={<ProblemPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
