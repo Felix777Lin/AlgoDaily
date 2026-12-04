@@ -28,7 +28,7 @@ export default function AppHeader() {
         <div className={styles.brand} onClick={() => navigate('/')}>
           <img src="/favicon.svg" alt="AlgoDaily" className={styles.logo} />
           <span className={styles.brandName}>AlgoDaily</span>
-          <span className={styles.brandSub}>每日算法挑战</span>
+          <span className={styles.brandSub}>算法刷题记录</span>
         </div>
         <div className={styles.right}>
           <Menu

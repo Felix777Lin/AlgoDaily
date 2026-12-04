@@ -1,42 +1,5 @@
-/* 今日题目卡片（面板本体样式由 Panel 组件提供） */
-.dailyPanel {
-  margin-bottom: 20px;
-}
-
 /* 首页热力图面板 */
 .heatmapPanel {
-  margin-bottom: 20px;
-}
-
-.dailyRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.dailyTitle {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.dailyIndex {
-  margin-right: 8px;
-  color: var(--color-primary);
-}
-
-.dailyMeta {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--color-text-tertiary);
-}
-
-.doneTag {
-  margin-inline-end: 0;
-}
-
-.migrateAlert {
   margin-bottom: 20px;
 }
 
@@ -59,7 +22,7 @@
   overflow: hidden;
 }
 
-/* 组头：日期 + 题数 + 打卡状态 */
+/* 组头：日期 + 题数 */
 .dayCollapse :global(.ant-collapse-header) {
   padding: 13px 18px !important;
   align-items: center;
@@ -90,13 +53,6 @@
   background: var(--color-fill-tertiary);
   padding: 1px 8px;
   border-radius: 999px;
-}
-
-.dayDone {
-  margin-left: auto;
-  margin-right: 8px;
-  color: var(--color-success);
-  font-size: 14px;
 }
 
 /* 组内记录列表与卡片内边距 */

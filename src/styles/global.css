@@ -25,6 +25,9 @@
   --color-warning-bg: #fffbe6;          /* colorWarningBg（警告浅底） */
   --color-warning-border: #ffe58f;      /* colorWarningBorder（警告描边） */
   --color-error: #ff4d4f;               /* colorError */
+  /* 代码字体：优先目前主流的等宽字体，逐级回退到系统默认 */
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular,
+    Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
 * {

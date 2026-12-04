@@ -4,11 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n api,web -c blue,green \"pnpm --dir server dev\" \"vite\"",
-    "dev:web": "vite",
-    "dev:api": "pnpm --dir server dev",
+    "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync:daily": "node scripts/sync-daily.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.0",
@@ -30,7 +29,6 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
-    "concurrently": "^10.0.6",
     "typescript": "~5.8.3",
     "vite": "^6.3.5"
   }

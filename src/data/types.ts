@@ -1,5 +1,6 @@
 export type Category = 'sorting' | 'searching' | 'dp' | 'graph' | 'tree' | 'other';
 
+/** 题库题面的难度（仅题面使用，刷题记录不再有难度字段） */
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 /** 一条个人刷题记录（归档条目） */
@@ -11,15 +12,16 @@ export interface SolveRecord {
   source: string;
   /** 题目链接（可选） */
   url?: string;
-  difficulty: Difficulty;
   category: Category;
   tags: string[];
   /** 完成日期 YYYY-MM-DD */
   date: string;
   /** 我的解题笔记，Markdown + KaTeX（$...$ / $$...$$） */
   note: string;
-  /** true = 独立解出；false = 看了题解 */
-  solved: boolean;
+  /** true = 独立解出；false = 看了题解；无该字段的数据源不展示该标签 */
+  solved?: boolean;
+  /** 外部代码文件地址（比赛仓库同步的记录按需加载，不随包打包） */
+  codeUrl?: string;
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {

@@ -3,10 +3,7 @@
   margin-bottom: 16px;
 }
 
-.duoRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+.distPanel {
   margin-bottom: 16px;
 }
 
@@ -61,12 +58,6 @@
 }
 
 /* —— 分布条 —— */
-
-.duoRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
 
 .distRow {
   display: flex;

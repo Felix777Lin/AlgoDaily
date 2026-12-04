@@ -4,12 +4,6 @@ import react from '@vitejs/plugin-react';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  server: {
-    proxy: {
-      // 前端所有 /api 请求转发到本地后端（Hono，端口 8787）
-      '/api': 'http://localhost:8787',
-    },
-  },
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {

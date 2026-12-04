@@ -1,26 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Collapse, Empty, Spin, Tag, message } from 'antd';
-import {
-  CheckCircleFilled,
-  CloudUploadOutlined,
-  PlusOutlined,
-  RightOutlined,
-  RollbackOutlined,
-  ThunderboltFilled,
-} from '@ant-design/icons';
+import { Collapse, Empty, Spin } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import RecordCard from '../components/RecordCard';
-import RecordFormModal from '../components/RecordFormModal';
 import Heatmap from '../components/Heatmap';
 import PageHeader from '../components/common/PageHeader';
 import PageStatus from '../components/common/PageStatus';
 import Panel from '../components/common/Panel';
 import type { SolveRecord } from '../data/types';
-import { pickDailyProblem } from '../data/problems';
-import { useCheckins } from '../hooks/useCheckins';
 import { useRecords } from '../hooks/useRecords';
-import { migrateLocal, readLocalBackup } from '../api/client';
-import { errMsg } from '../utils/error';
 import { countByDate } from '../utils/heatmap';
 import { parseDate, todayCn, todayKey } from '../utils/daily';
 import styles from './TodayPage.module.css';
@@ -38,14 +25,8 @@ const INITIAL_DAYS = 7;
 
 export default function TodayPage() {
   const navigate = useNavigate();
-  const { records, loading, error, reload, submitRecord, deleteRecord } = useRecords();
-  const { checked, toggle, loading: checkinsLoading } = useCheckins();
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<SolveRecord | null>(null);
-  const [migrating, setMigrating] = useState(false);
+  const { records, loading, error } = useRecords();
   const today = todayKey();
-  const done = checked.has(today);
-  const dailyProblem = useMemo(() => pickDailyProblem(today), [today]);
 
   // 全部有记录的日期分组（降序），空日期不产生组
   const dayGroups = useMemo(() => {
@@ -83,140 +64,23 @@ export default function TodayPage() {
 
   const heatmapCounts = useMemo(() => countByDate(records), [records]);
 
-  // 仅当浏览器里还留有未迁移的旧数据时显示迁移入口
-  const hasLocalBackup = useMemo(() => {
-    const backup = readLocalBackup();
-    return backup.records.length + backup.checkins.length > 0;
-  }, [records]);
-
-  const handleMigrate = async () => {
-    setMigrating(true);
-    try {
-      const result = await migrateLocal();
-      message.success(`迁移完成：${result.records} 条记录、${result.checkins} 天打卡已写入数据库`);
-      await reload();
-    } catch (e) {
-      message.error(errMsg(e, '迁移失败'));
-    } finally {
-      setMigrating(false);
-    }
-  };
-
-  const handleSubmit = async (record: SolveRecord) => {
-    try {
-      await submitRecord(record, !!editing);
-      setModalOpen(false);
-      setEditing(null);
-    } catch (e) {
-      message.error(errMsg(e, '保存失败'));
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    try {
-      await deleteRecord(id);
-    } catch (e) {
-      message.error(errMsg(e, '删除失败'));
-    }
-  };
-
-  const handleToggle = async () => {
-    try {
-      await toggle(today);
-    } catch (e) {
-      message.error(errMsg(e, '打卡失败'));
-    }
-  };
-
-  if (loading || checkinsLoading) {
+  if (loading) {
     return <PageStatus loading loadingText="正在加载数据…" />;
   }
 
   return (
     <div>
-      <PageHeader
-        title="今日挑战"
-        sub={todayCn()}
-        actions={
-          <>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => {
-                setEditing(null);
-                setModalOpen(true);
-              }}
-            >
-              添加记录
-            </Button>
-            {done ? (
-              <>
-                <Tag icon={<CheckCircleFilled />} color="success" className={styles.doneTag}>
-                  今日已打卡
-                </Tag>
-                <Button type="text" size="small" icon={<RollbackOutlined />} onClick={handleToggle}>
-                  撤销
-                </Button>
-              </>
-            ) : (
-              <Button icon={<ThunderboltFilled />} onClick={handleToggle}>
-                打卡
-              </Button>
-            )}
-          </>
-        }
-      />
-
-      {dailyProblem && (
-        <Panel title="今日题目" className={styles.dailyPanel}>
-          <div className={styles.dailyRow}>
-            <div>
-              <div className={styles.dailyTitle}>
-                {dailyProblem.index && <span className={styles.dailyIndex}>{dailyProblem.index}.</span>}
-                {dailyProblem.title}
-              </div>
-              <div className={styles.dailyMeta}>
-                {[dailyProblem.source, dailyProblem.number].filter(Boolean).join(' · ')}
-              </div>
-            </div>
-            <Button
-              type="primary"
-              ghost
-              icon={<RightOutlined />}
-              iconPosition="end"
-              onClick={() => navigate(`/problems/${dailyProblem.id}`)}
-            >
-              查看题面
-            </Button>
-          </div>
-        </Panel>
-      )}
+      <PageHeader title="刷题记录" sub={todayCn()} />
 
       <Panel title={`刷题热力图（${today.slice(0, 4)} 年）`} className={styles.heatmapPanel}>
         <Heatmap counts={heatmapCounts} year={Number(today.slice(0, 4))} />
       </Panel>
 
-      {hasLocalBackup && (
-        <Alert
-          type="info"
-          showIcon
-          icon={<CloudUploadOutlined />}
-          message="检测到浏览器本地留有旧数据（localStorage）"
-          description="一键把它们迁移进 MySQL 数据库，此后所有设备共用同一份数据，浏览器清缓存也不会丢。迁移成功后本地旧数据会自动清除。"
-          action={
-            <Button type="primary" size="small" loading={migrating} onClick={handleMigrate}>
-              一键迁移
-            </Button>
-          }
-          className={styles.migrateAlert}
-        />
-      )}
-
       <PageStatus error={error} />
 
       {dayGroups.length === 0 ? (
         <Empty
-          description={done ? '今天已打卡，还没有添加刷题记录' : '今天还没有记录，做完题后点右上角「添加记录」归档'}
+          description="还没有刷题记录，在 src/data/records 下新增 Markdown 文件后重新构建即可"
           className={styles.empty}
         />
       ) : (
@@ -233,9 +97,6 @@ export default function TodayPage() {
                   {date === today ? '今天' : dayLabel(date)}
                 </span>
                 <span className={styles.dayCount}>{list.length} 题</span>
-                {checked.has(date) ? (
-                  <CheckCircleFilled className={styles.dayDone} title="已打卡" />
-                ) : null}
               </span>
             ),
             children: (
@@ -247,11 +108,6 @@ export default function TodayPage() {
                     defaultNoteOpen={date === today}
                     onCategoryClick={(c) => navigate(`/archive?cat=${c}`)}
                     onTagClick={(t) => navigate(`/archive?tag=${encodeURIComponent(t)}`)}
-                    onEdit={(rec) => {
-                      setEditing(rec);
-                      setModalOpen(true);
-                    }}
-                    onDelete={handleDelete}
                   />
                 ))}
               </div>
@@ -265,17 +121,6 @@ export default function TodayPage() {
       {!hasMore && dayGroups.length > 0 && (
         <div className={styles.endMark}>已加载全部 · 共 {records.length} 条记录</div>
       )}
-
-      <RecordFormModal
-        open={modalOpen}
-        initial={editing}
-        defaultDate={today}
-        onCancel={() => {
-          setModalOpen(false);
-          setEditing(null);
-        }}
-        onSubmit={handleSubmit}
-      />
     </div>
   );
 }

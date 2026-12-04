@@ -13,7 +13,7 @@ interface Props {
 
 /**
  * 统计卡行：一排「大数字 + 标签」卡片，列数随 items 数量自动等分。
- * 用于统计页与打卡页的数据概览。
+ * 用于统计页的数据概览。
  */
 export default function StatCards({ items }: Props) {
   return (

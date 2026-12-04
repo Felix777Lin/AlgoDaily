@@ -1,12 +1,9 @@
-import { Button, Collapse, Popconfirm, Tag } from 'antd';
-import {
-  BookOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  ExportOutlined,
-} from '@ant-design/icons';
+import { useState } from 'react';
+import { Collapse, Tag } from 'antd';
+import { BookOutlined, CodeOutlined, ExportOutlined } from '@ant-design/icons';
 import type { SolveRecord } from '../data/types';
-import { CATEGORY_LABELS, DIFFICULTY_COLORS, DIFFICULTY_LABELS } from '../data/types';
+import { CATEGORY_LABELS } from '../data/types';
+import CodeViewer from './CodeViewer';
 import Markdown from './Markdown';
 import styles from './RecordCard.module.css';
 
@@ -14,8 +11,6 @@ interface Props {
   record: SolveRecord;
   /** 笔记是否默认展开（今日页展开，归档页收起） */
   defaultNoteOpen?: boolean;
-  onEdit?: (record: SolveRecord) => void;
-  onDelete?: (id: string) => void;
   /** 传入后分类标签可点击（归档页用于筛选） */
   onCategoryClick?: (cat: SolveRecord['category']) => void;
   /** 传入后标签可点击（归档页用于筛选，今日页跳归档带标签） */
@@ -25,11 +20,42 @@ interface Props {
 export default function RecordCard({
   record,
   defaultNoteOpen = false,
-  onEdit,
-  onDelete,
   onCategoryClick,
   onTagClick,
 }: Props) {
+  const [openKeys, setOpenKeys] = useState<string[]>(
+    defaultNoteOpen && record.note ? ['note'] : [],
+  );
+
+  const panels = [
+    ...(record.note
+      ? [
+          {
+            key: 'note',
+            label: (
+              <span className={styles.panelLabel}>
+                <BookOutlined /> 我的笔记
+              </span>
+            ),
+            children: <Markdown content={record.note} />,
+          },
+        ]
+      : []),
+    ...(record.codeUrl
+      ? [
+          {
+            key: 'code',
+            label: (
+              <span className={styles.panelLabel}>
+                <CodeOutlined /> 解题代码
+              </span>
+            ),
+            children: openKeys.includes('code') ? <CodeViewer url={record.codeUrl} /> : null,
+          },
+        ]
+      : []),
+  ];
+
   const title = record.url ? (
     <a href={record.url} target="_blank" rel="noreferrer" className={styles.titleLink}>
       {record.title}
@@ -44,19 +70,11 @@ export default function RecordCard({
       <div className={styles.header}>
         <h3 className={styles.title}>{title}</h3>
         <div className={styles.meta}>
-          <Tag color={record.solved ? 'green' : 'orange'}>
-            {record.solved ? '独立解出' : '看了题解'}
-          </Tag>
-          <Tag
-            style={{
-              color: DIFFICULTY_COLORS[record.difficulty],
-              borderColor: `${DIFFICULTY_COLORS[record.difficulty]}59`,
-              backgroundColor: `${DIFFICULTY_COLORS[record.difficulty]}14`,
-              fontWeight: 600,
-            }}
-          >
-            {DIFFICULTY_LABELS[record.difficulty]}
-          </Tag>
+          {typeof record.solved === 'boolean' && (
+            <Tag color={record.solved ? 'green' : 'orange'}>
+              {record.solved ? '独立解出' : '看了题解'}
+            </Tag>
+          )}
           {onCategoryClick ? (
             <Tag
               color="geekblue"
@@ -88,44 +106,13 @@ export default function RecordCard({
         <div className={styles.dateRow}>{record.date}</div>
       </div>
 
-      {record.note && (
+      {panels.length > 0 && (
         <Collapse
-          items={[
-            {
-              key: 'note',
-              label: (
-                <span className={styles.panelLabel}>
-                  <BookOutlined /> 我的笔记
-                </span>
-              ),
-              children: <Markdown content={record.note} />,
-            },
-          ]}
-          defaultActiveKey={defaultNoteOpen ? ['note'] : []}
+          items={panels}
+          activeKey={openKeys}
+          onChange={(keys) => setOpenKeys(Array.isArray(keys) ? keys : [keys])}
           className={styles.collapse}
         />
-      )}
-
-      {(onEdit || onDelete) && (
-        <div className={styles.actions}>
-          {record.url && (
-            <Button type="text" size="small" icon={<ExportOutlined />} href={record.url} target="_blank">
-              原题
-            </Button>
-          )}
-          {onEdit && (
-            <Button type="text" size="small" icon={<EditOutlined />} onClick={() => onEdit(record)}>
-              编辑
-            </Button>
-          )}
-          {onDelete && (
-            <Popconfirm title="确定删除这条记录？" okText="删除" cancelText="取消" onConfirm={() => onDelete(record.id)}>
-              <Button type="text" size="small" danger icon={<DeleteOutlined />}>
-                删除
-              </Button>
-            </Popconfirm>
-          )}
-        </div>
       )}
     </div>
   );

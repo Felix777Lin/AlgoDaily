@@ -1,4 +1,4 @@
-// 题库模块：加载 + 解析 + 查询 + 每日选题，题面页与今日挑战页共用
+// 题库模块：加载 + 解析 + 查询，供题库列表页与题面详情页使用
 
 export interface ProblemMeta {
   id: string;
@@ -74,20 +74,3 @@ export function getProblemById(id: string | undefined): ProblemMeta | null {
   return PROBLEMS.find((p) => p.id === id) ?? null;
 }
 
-/**
- * 按日期哈希确定性选题：同一日期永远选中同一题，与访问时间无关。
- * 哈希用简单的 31 进制滚动（足够分散、无依赖、结果可复现）。
- */
-export function pickDailyProblem(dateKey: string): ProblemMeta | null {
-  if (PROBLEMS.length === 0) return null;
-  // 首页「查看题面」必须能读到正文：只从正文完整的题目里选。
-  // 导入的题面可能只有 frontmatter（正文待补），全部齐全时会退回到全量，
-  // 此时详情页会给出「题面待收录」提示与前往原题的入口。
-  const ready = PROBLEMS.filter((p) => p.body.trim().length > 0);
-  const pool = ready.length > 0 ? ready : PROBLEMS;
-  let hash = 0;
-  for (const ch of dateKey) {
-    hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  }
-  return pool[hash % pool.length];
-}

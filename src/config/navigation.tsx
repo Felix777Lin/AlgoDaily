@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import {
   AppstoreOutlined,
   BarChartOutlined,
-  CalendarOutlined,
+  HomeOutlined,
 } from '@ant-design/icons';
 
 export interface NavItem {
@@ -19,7 +19,7 @@ export interface NavItem {
  * 新增页面时在此加一项，再到 App.tsx 注册懒加载路由即可。
  */
 export const NAV_ITEMS: NavItem[] = [
-  { key: '/', icon: <CalendarOutlined />, label: '今日挑战', title: '今日挑战' },
+  { key: '/', icon: <HomeOutlined />, label: '日常', title: '日常' },
   { key: '/archive', icon: <AppstoreOutlined />, label: '归档', title: '归档' },
   { key: '/stats', icon: <BarChartOutlined />, label: '统计', title: '统计' },
 ];
