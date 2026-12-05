@@ -4,10 +4,11 @@
  *   1. 克隆/更新到 .contest-cache（已 gitignore，不提交）
  *   2. 按目录结构解析 Daily_Problems/<年>/<月>/<YYYYMMDD>/*.cpp，
  *      并依据文件名识别 AtCoder / Codeforces / 洛谷
- *   3. 生成 src/data/generated/daily-records.ts（记录元数据）
- *   4. 生成 public/daily/code/<id>.txt（代码按需加载）
+ *   3. 读取同名 .md 题解作为记录笔记（同目录仅一题时兼容 YYYYMMDD_Solution.md）
+ *   4. 生成 src/data/generated/daily-records.ts（记录元数据 + 题解笔记）
  *
  * 日期直接取日期文件夹名（如 20261204 → 2026-12-04），不再依赖提交时间。
+ * 未推送时可用 --local 直接读取本机比赛仓库工作区。
  */
 
 import { execFileSync } from 'node:child_process';
@@ -20,10 +21,13 @@ const REPO_URL = process.env.CONTEST_REPO ?? 'https://github.com/Felix777Lin/Aig
 const REPO_BRANCH = process.env.CONTEST_BRANCH ?? 'main';
 const CACHE = path.join(ROOT, '.contest-cache');
 const OUT_DATA = path.join(ROOT, 'src', 'data', 'generated', 'daily-records.ts');
-const OUT_CODE = path.join(ROOT, 'public', 'daily', 'code');
 const META_FILE = path.join(ROOT, 'scripts', 'daily-meta.json');
 // 网络不可用时可用 --offline 直接读取已有缓存
 const OFFLINE = process.argv.includes('--offline') || process.env.CONTEST_OFFLINE === '1';
+// 未推送到 GitHub 时可用 --local 直接读取本机仓库工作区
+const LOCAL = process.argv.includes('--local');
+const LOCAL_REPO = path.resolve(process.env.CONTEST_LOCAL ?? 'D:\\Aigorithm-Contest');
+const SOURCE = LOCAL ? LOCAL_REPO : CACHE;
 
 const CATEGORIES = new Set(['sorting', 'searching', 'dp', 'graph', 'tree', 'other']);
 
@@ -64,6 +68,11 @@ function cloneWithRetry(url) {
 }
 
 function ensureRepo() {
+  if (LOCAL) {
+    if (!fs.existsSync(LOCAL_REPO)) throw new Error(`本地仓库不存在：${LOCAL_REPO}`);
+    console.log(`[sync] --local：直接读取本地仓库 ${LOCAL_REPO}`);
+    return;
+  }
   if (!fs.existsSync(path.join(CACHE, '.git'))) {
     fs.rmSync(CACHE, { recursive: true, force: true });
     console.log(`[sync] 克隆 ${REPO_URL} ...`);
@@ -104,7 +113,7 @@ function walk(dir, base = '') {
 }
 
 function readText(rel) {
-  return fs.readFileSync(path.join(CACHE, rel), 'utf8');
+  return fs.readFileSync(path.join(SOURCE, rel), 'utf8');
 }
 
 function sanitizeId(value) {
@@ -118,8 +127,25 @@ function sanitizeId(value) {
 function main() {
   ensureRepo();
 
-  const allFiles = walk(CACHE).filter((f) => !f.startsWith('.'));
-  const sizes = new Map(allFiles.map((f) => [f, fs.statSync(path.join(CACHE, f)).size]));
+  const allFiles = walk(SOURCE).filter((f) => !f.startsWith('.'));
+  const sizes = new Map(allFiles.map((f) => [f, fs.statSync(path.join(SOURCE, f)).size]));
+
+  // 题解笔记索引：优先与 .cpp 同名；同目录只有一题时兼容 YYYYMMDD_Solution.md / Solution.md
+  const noteByBase = new Map();
+  const dailyNoteByDir = new Map();
+  const cppCountByDir = new Map();
+  for (const rel of allFiles) {
+    if (!/^Daily_Problems\/\d{4}\/\d{2}\/\d{8}\//.test(rel)) continue;
+    const dir = path.posix.dirname(rel);
+    const file = path.posix.basename(rel);
+    if (file.endsWith('.cpp')) {
+      cppCountByDir.set(dir, (cppCountByDir.get(dir) ?? 0) + 1);
+    } else if (file.endsWith('.md')) {
+      const base = path.posix.basename(file, '.md');
+      noteByBase.set(`${dir}/${base}`, rel);
+      if (/^(?:\d{8}_)?solution$/i.test(base)) dailyNoteByDir.set(dir, rel);
+    }
+  }
 
   const meta = loadMeta();
   const records = [];
@@ -170,13 +196,18 @@ function main() {
     usedIds.set(idBase, n + 1);
     const id = n === 0 ? idBase : `${idBase}-${n + 1}`;
 
+    const dir = path.posix.dirname(rel);
+    const noteRel =
+      noteByBase.get(`${dir}/${base}`) ??
+      (cppCountByDir.get(dir) === 1 ? dailyNoteByDir.get(dir) : undefined);
+    const note = noteRel ? readText(noteRel).trim() : '';
+
     const override = meta[base] ?? {};
     if (override.category && !CATEGORIES.has(override.category)) {
       console.warn(`[sync] daily-meta.json 中 ${base} 的 category 非法：${override.category}`);
     }
     const category = CATEGORIES.has(override.category) ? override.category : 'other';
 
-    fs.writeFileSync(path.join(OUT_CODE, `${id}.txt`), readText(rel), 'utf8');
     records.push({
       id,
       title: base,
@@ -185,8 +216,7 @@ function main() {
       category,
       tags: [],
       date,
-      note: '',
-      codeUrl: `/daily/code/${id}.txt`,
+      note,
     });
     stats[statsKey] += 1;
   }
@@ -200,9 +230,7 @@ function main() {
   console.log('[sync] 完成');
   console.log(`[sync] AtCoder ${stats.atcoder}，Codeforces ${stats.codeforces}，洛谷 ${stats.luogu}，其他 ${stats.other}`);
   console.log(`[sync] 共 ${records.length} 条，跳过空文件 ${skippedEmpty}，不符合目录结构 ${skippedStructure}`);
-  console.log(`[sync] 输出 ${path.relative(ROOT, OUT_DATA)} 与 ${path.relative(ROOT, OUT_CODE)}/`);
+  console.log(`[sync] 输出 ${path.relative(ROOT, OUT_DATA)}`);
 }
 
-fs.rmSync(OUT_CODE, { recursive: true, force: true });
-fs.mkdirSync(OUT_CODE, { recursive: true });
 main();

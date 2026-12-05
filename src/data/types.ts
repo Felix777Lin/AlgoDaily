@@ -17,8 +17,6 @@ export interface SolveRecord {
   note: string;
   /** true = 独立解出；false = 看了题解；无该字段的数据源不展示该标签 */
   solved?: boolean;
-  /** 外部代码文件地址（比赛仓库同步的记录按需加载，不随包打包） */
-  codeUrl?: string;
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Collapse, Tag } from 'antd';
-import { BookOutlined, CodeOutlined, ExportOutlined } from '@ant-design/icons';
+import { BookOutlined, ExportOutlined } from '@ant-design/icons';
 import type { SolveRecord } from '../data/types';
 import { CATEGORY_LABELS } from '../data/types';
-import CodeViewer from './CodeViewer';
 import Markdown from './Markdown';
 import styles from './RecordCard.module.css';
 
@@ -34,23 +33,10 @@ export default function RecordCard({
             key: 'note',
             label: (
               <span className={styles.panelLabel}>
-                <BookOutlined /> 我的笔记
+                <BookOutlined /> 题解
               </span>
             ),
             children: <Markdown content={record.note} />,
-          },
-        ]
-      : []),
-    ...(record.codeUrl
-      ? [
-          {
-            key: 'code',
-            label: (
-              <span className={styles.panelLabel}>
-                <CodeOutlined /> 解题代码
-              </span>
-            ),
-            children: openKeys.includes('code') ? <CodeViewer url={record.codeUrl} /> : null,
           },
         ]
       : []),

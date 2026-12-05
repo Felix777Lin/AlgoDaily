@@ -30,8 +30,7 @@
 │   ├── pages/                  首页 / 归档 / 统计
 │   └── utils/                  日期键、热力图
 ├── public/_redirects           Cloudflare Pages 的 SPA 回退规则
-├── public/daily/code/          日常刷题代码（sync-daily 生成，按需加载）
-├── scripts/sync-daily.mjs      从 GitHub 仓库 Daily_Problems 同步代码
+├── scripts/sync-daily.mjs      从 GitHub 仓库 Daily_Problems 同步题目与题解
 ├── vite.config.ts              构建分包配置
 └── package.json
 ```
@@ -112,13 +111,16 @@ Daily_Problems/
 - 其他文件名 → 来源「其他」
 
 ```bash
+# 已推送到 GitHub 后
 pnpm sync:daily
+
+# 只改了本地、还没 push 时，直接读取本机仓库工作区
+pnpm sync:daily --local
 ```
 
-生成两类文件（都需要提交）：
+生成 `src/data/generated/daily-records.ts`：记录元数据与题解笔记。
 
-- `src/data/generated/daily-records.ts`：记录元数据
-- `public/daily/code/<id>.txt`：代码，展开「解题代码」时才加载
+题解写在日期目录下与 `.cpp` **同名**的 `.md`（如 `2276A.cpp` + `2276A.md`），同步后会作为该题的「题解」；如果当天只有一道题，也兼容 `YYYYMMDD_Solution.md` 或 `Solution.md`。笔记内容会写入生成的 `daily-records.ts`，多个题同一天时请使用同名 `.md` 区分。代码直接写在题解的 Markdown 代码块中，站点不再单独维护代码文件。
 
 可选：补充分类。在 `scripts/daily-meta.json` 中按文件名（不含 `.cpp`）配置，未配置的保持 `other`：
 
@@ -134,11 +136,12 @@ pnpm sync:daily
 规则与限制：
 
 - 日期直接取日期文件夹名（`20261204` → `2026-12-04`）
-- 只同步 `Daily_Problems/<年>/<月>/<YYYYMMDD>/` 下的 `.cpp`，其他位置的文件会被跳过
+- 扫描 `Daily_Problems/<年>/<月>/<YYYYMMDD>/` 下的 `.cpp`，并读取同名 `.md` 作为题解；其他位置的文件会被跳过
 - 分类默认 `other`，可在 `scripts/daily-meta.json` 按文件名覆盖；仓库里没有「是否独立解出」，因此不显示该标签
 - 标题使用文件名（如 `1030A`、`P1090`），不在本地维护题目标题
+- 题解优先读取同名 `.md`；同目录多道题时不会复用 `Solution.md`，避免笔记串题
 - 空文件会被跳过
-- 缓存目录 `.contest-cache/` 已 gitignore；网络不通时可用 `CONTEST_LOCAL` 指定本地仓库路径
+- 缓存目录 `.contest-cache/` 已 gitignore；未推送时用 `pnpm sync:daily --local` 直接读取本机仓库，网络不通时也可用 `CONTEST_LOCAL` 指定本地仓库路径
 - 仓库更新后重新执行 `pnpm sync:daily` 并提交生成结果；`pnpm dev` / `pnpm build` 不会自动联网同步
 
 ## 部署到 Cloudflare Pages

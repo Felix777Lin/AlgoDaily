@@ -3,13 +3,11 @@ import { Button, Drawer, Empty, Input, Select, Timeline } from 'antd';
 import {
   AppstoreOutlined,
   BookOutlined,
-  CodeOutlined,
   ExportOutlined,
   SearchOutlined,
   TagsOutlined,
 } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
-import CodeViewer from '../components/CodeViewer';
 import Markdown from '../components/Markdown';
 import PageHeader from '../components/common/PageHeader';
 import PageStatus from '../components/common/PageStatus';
@@ -34,16 +32,11 @@ function dateLabel(dateKey: string): string {
   return `${d.getMonth() + 1}月${d.getDate()}日 · 周${WEEKDAYS[d.getDay()]}`;
 }
 
-interface DrawerState {
-  record: SolveRecord;
-  kind: 'code' | 'note';
-}
-
 interface RowProps {
   record: SolveRecord;
   onCategoryClick: (cat: Category) => void;
   onTagClick: (tag: string) => void;
-  onOpen: (record: SolveRecord, kind: DrawerState['kind']) => void;
+  onOpen: (record: SolveRecord) => void;
 }
 
 /** 时间线内的单条紧凑记录 */
@@ -81,7 +74,7 @@ function RecordRow({ record, onCategoryClick, onTagClick, onOpen }: RowProps) {
         ))}
         {typeof record.solved === 'boolean' && (
           <span className={record.solved ? styles.solved : styles.reviewed}>
-            {record.solved ? '独立' : '题解'}
+            {record.solved ? '独立' : '看题解'}
           </span>
         )}
       </div>
@@ -91,19 +84,9 @@ function RecordRow({ record, onCategoryClick, onTagClick, onOpen }: RowProps) {
             type="text"
             size="small"
             icon={<BookOutlined />}
-            onClick={() => onOpen(record, 'note')}
+            onClick={() => onOpen(record)}
           >
-            笔记
-          </Button>
-        )}
-        {record.codeUrl && (
-          <Button
-            type="text"
-            size="small"
-            icon={<CodeOutlined />}
-            onClick={() => onOpen(record, 'code')}
-          >
-            代码
+            题解
           </Button>
         )}
       </div>
@@ -121,7 +104,7 @@ export default function ArchivePage() {
   const [keyword, setKeyword] = useState('');
   // 标签筛选：初始值来自 URL（今日页点击标签跳转 /archive?tag=xxx）
   const [selectedTags, setSelectedTags] = useState<string[]>(() => searchParams.getAll('tag'));
-  const [drawer, setDrawer] = useState<DrawerState | null>(null);
+  const [drawer, setDrawer] = useState<SolveRecord | null>(null);
 
   // 筛选变化写回 URL，刷新/分享后仍保留筛选
   useEffect(() => {
@@ -223,7 +206,7 @@ export default function ArchivePage() {
         <Input
           allowClear
           prefix={<SearchOutlined />}
-          placeholder="搜索标题 / 标签 / 来源 / 笔记"
+          placeholder="搜索标题 / 标签 / 来源 / 题解"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           className={styles.searchInput}
@@ -270,7 +253,7 @@ export default function ArchivePage() {
                           record={record}
                           onCategoryClick={handleCategoryClick}
                           onTagClick={handleTagClick}
-                          onOpen={(r, kind) => setDrawer({ record: r, kind })}
+                          onOpen={(r) => setDrawer(r)}
                         />
                       ))}
                     </div>
@@ -286,18 +269,9 @@ export default function ArchivePage() {
         open={drawer !== null}
         onClose={() => setDrawer(null)}
         width={720}
-        title={
-          drawer
-            ? `${drawer.kind === 'code' ? '解题代码' : '我的笔记'} · ${drawer.record.title}`
-            : ''
-        }
+        title={drawer ? `题解 · ${drawer.title}` : ''}
       >
-        {drawer?.kind === 'code' && drawer.record.codeUrl && (
-          <CodeViewer url={drawer.record.codeUrl} />
-        )}
-        {drawer?.kind === 'note' && drawer.record.note && (
-          <Markdown content={drawer.record.note} />
-        )}
+        {drawer?.note && <Markdown content={drawer.note} />}
       </Drawer>
     </div>
   );
