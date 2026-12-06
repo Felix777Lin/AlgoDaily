@@ -1,4 +1,5 @@
 /** 统一 Markdown 渲染：解题笔记 + KaTeX 公式 + 代码高亮 */
+import { memo } from 'react';
 import ReactMarkdown, { type Options } from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -26,7 +27,7 @@ const REHYPE_PLUGINS: NonNullable<Options['rehypePlugins']> = [
   [rehypeHighlight, { detect: true, ignoreMissing: true, languages: LANGUAGES }],
 ];
 
-export default function Markdown({ content }: Props) {
+function Markdown({ content }: Props) {
   return (
     <div className={styles.note}>
       <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS}>
@@ -35,3 +36,6 @@ export default function Markdown({ content }: Props) {
     </div>
   );
 }
+
+// 内容不变时不重新解析 Markdown，反复开合题解不会重复解析与高亮
+export default memo(Markdown);

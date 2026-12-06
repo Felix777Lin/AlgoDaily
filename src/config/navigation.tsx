@@ -3,6 +3,7 @@ import {
   AppstoreOutlined,
   BarChartOutlined,
   HomeOutlined,
+  UnorderedListOutlined,
 } from '@ant-design/icons';
 
 export interface NavItem {
@@ -21,8 +22,18 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { key: '/', icon: <HomeOutlined />, label: '日常', title: '日常' },
   { key: '/archive', icon: <AppstoreOutlined />, label: '归档', title: '归档' },
+  { key: '/lists', icon: <UnorderedListOutlined />, label: '题单', title: '题单' },
   { key: '/stats', icon: <BarChartOutlined />, label: '统计', title: '统计' },
 ];
 
-/** 远程仓库地址：建好 GitHub 仓库后替换为实际地址 */
+/** 本站源码仓库 */
 export const REPO_URL = 'https://github.com/Felix777Lin/AlgoDaily';
+
+/** 数据源仓库：每日刷题代码与题解的上游（Daily_Problems 目录） */
+export const DATA_REPO_URL =
+  'https://github.com/Felix777Lin/Aigorithm-Contest/tree/main/Daily_Problems';
+
+/** 单题详情地址（统一 encode，避免各处手写 /problem/...） */
+export function problemPath(id: string): string {
+  return `/problem/${encodeURIComponent(id)}`;
+}

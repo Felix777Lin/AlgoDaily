@@ -1,5 +1,7 @@
 export type Category = 'sorting' | 'searching' | 'dp' | 'graph' | 'tree' | 'other';
 
+export type Difficulty = 'easy' | 'medium' | 'hard';
+
 /** 一条个人刷题记录（归档条目） */
 export interface SolveRecord {
   id: string;
@@ -13,10 +15,21 @@ export interface SolveRecord {
   tags: string[];
   /** 完成日期 YYYY-MM-DD */
   date: string;
-  /** 我的解题笔记，Markdown + KaTeX（$...$ / $$...$$） */
-  note: string;
+  /** 是否存在题解（题解在按月份拆分的分片中，打开时加载） */
+  hasNote?: boolean;
   /** true = 独立解出；false = 看了题解；无该字段的数据源不展示该标签 */
   solved?: boolean;
+  /** 题目难度；题解未标注时不展示该标签 */
+  difficulty?: Difficulty;
+  /** 难度原始值（如 Codeforces 评分 800）；提供时优先用它作为标签文字 */
+  difficultyLabel?: string;
+}
+
+/** 一个专题题单：标题 + Markdown 正文（来自数据源仓库 题单/ 目录） */
+export interface ProblemList {
+  id: string;
+  title: string;
+  content: string;
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {
@@ -27,3 +40,40 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   tree: '树',
   other: '其他',
 };
+
+export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
+  easy: '简单',
+  medium: '中等',
+  hard: '困难',
+};
+
+export type DifficultyTone = 'gray' | 'green' | 'gold' | 'blue' | 'purple' | 'orange' | 'red';
+
+/** 难度展示色：数值评分按分段取色，命名难度回退到三档语义色 */
+export const DIFFICULTY_TONE_COLORS: Record<DifficultyTone, string> = {
+  gray: '#8c8c8c',
+  green: '#52c41a',
+  gold: '#faad14',
+  blue: '#1677ff',
+  purple: '#722ed1',
+  orange: '#fa8c16',
+  red: '#f5222d',
+};
+
+export function difficultyTone(
+  record: Pick<SolveRecord, 'difficulty' | 'difficultyLabel'>,
+): DifficultyTone {
+  const rating = Number(record.difficultyLabel);
+  if (Number.isFinite(rating) && rating > 0) {
+    if (rating < 1200) return 'gray';
+    if (rating < 1500) return 'green';
+    if (rating < 1800) return 'blue';
+    if (rating < 2100) return 'purple';
+    if (rating < 2400) return 'orange';
+    return 'red';
+  }
+  if (record.difficulty === 'easy') return 'green';
+  if (record.difficulty === 'medium') return 'gold';
+  if (record.difficulty === 'hard') return 'red';
+  return 'gray';
+}

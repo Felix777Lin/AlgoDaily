@@ -12,14 +12,6 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'antd-vendor': ['antd', '@ant-design/icons', '@ant-design/v5-patch-for-react-19'],
-          'markdown-vendor': [
-            'react-markdown',
-            'remark-math',
-            'rehype-katex',
-            'rehype-highlight',
-            'katex',
-            'highlight.js',
-          ],
         },
       },
     },

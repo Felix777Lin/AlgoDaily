@@ -1,51 +1,60 @@
 .header {
-  background: var(--color-bg-container);
-  border-bottom: 1px solid var(--color-border);
+  height: 64px;
+  /* 半透明 + 模糊：滚动时内容从导航下方穿过，边界更轻 */
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-header);
   position: sticky;
   top: 0;
   z-index: 100;
 }
 
 .inner {
-  max-width: 960px;
+  max-width: calc(var(--layout-width) + var(--layout-gutter) * 2);
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 0 16px;
+  padding: 0 var(--layout-gutter);
+}
+
+.brand,
+.right {
+  display: flex;
+  align-items: center;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
   gap: 10px;
   cursor: pointer;
   user-select: none;
 }
 
 .logo {
-  width: 28px;
-  height: 28px;
-  display: block;
+  width: 30px;
+  height: 30px;
 }
 
 .brandName {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--color-text);
-  letter-spacing: 0.2px;
+  letter-spacing: -0.01em;
 }
 
+/* 副标题用细竖线隔开，品牌区更像一个完整的标识 */
 .brandSub {
   font-size: 12px;
   color: var(--color-text-tertiary);
-  margin-top: 2px;
+  padding-left: 10px;
+  border-left: 1px solid var(--color-border-strong);
+  line-height: 16px;
 }
 
 .right {
-  display: flex;
-  align-items: center;
   gap: 8px;
 }
 
@@ -57,11 +66,7 @@
   justify-content: flex-end;
 }
 
-/* 蓝色下划线默认贴导航栏底边，上移到文字下方并留 6px 空隙。
-   菜单项高 = controlHeightLG(40) * 1.15 = 46px，14px 文字居中后墨迹底约在 y=30，
-   bottom: 8px 使 2px 线位于 y≈36-38，与文字留出 6px 空隙。
-   注意 .menu 与 antd 的类挂在同一个 <ul> 元素上（非父子关系），
-   故 local 类与 :global 类同元素连写；5 个类特异性确保压过 antd 源规则 */
+/* 导航下划线上移到文字下方，留出 6px 空隙 */
 .menu:global(.ant-menu.ant-menu-root.ant-menu-horizontal) > :global(.ant-menu-item)::after {
   bottom: 8px;
 }
@@ -73,13 +78,38 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
   font-size: 20px;
-  color: var(--color-text);
-  transition: color 0.2s ease, background-color 0.2s ease;
+  color: var(--color-text-secondary);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .githubLink:hover {
   color: var(--color-primary);
   background: var(--color-primary-bg);
+  border-color: var(--color-primary-border);
+}
+
+/* 窄屏：收起品牌副标题与菜单图标，保证导航一行放得下 */
+@media (max-width: 640px) {
+  .brandSub {
+    display: none;
+  }
+
+  .menu {
+    min-width: 0;
+  }
+
+  .menu :global(.ant-menu-item-icon) {
+    display: none !important;
+  }
+
+  .menu :global(.ant-menu-title-content) {
+    margin-inline-start: 0 !important;
+  }
+
+  .menu:global(.ant-menu.ant-menu-horizontal) > :global(.ant-menu-item) {
+    padding-inline: 10px !important;
+  }
 }

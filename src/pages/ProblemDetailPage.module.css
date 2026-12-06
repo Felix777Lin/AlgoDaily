@@ -1,0 +1,165 @@
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--color-text-quaternary);
+  font-size: 13px;
+}
+
+.breadcrumb a {
+  color: var(--color-text-tertiary);
+}
+
+.breadcrumb a:hover {
+  color: var(--color-primary);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 20px;
+}
+
+.meta :global(.ant-tag) {
+  margin-inline-end: 0;
+}
+
+.meta a {
+  display: inline-flex;
+}
+
+.notePanel {
+  line-height: 1.7;
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pagerLink {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-bg-container);
+  transition: border-color 0.2s ease;
+}
+
+.pagerLink:hover {
+  border-color: var(--color-primary-border);
+}
+
+.pagerNext {
+  text-align: right;
+}
+
+.pagerLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.pagerNext .pagerLabel {
+  justify-content: flex-end;
+}
+
+.pagerTitle,
+.relatedTitle {
+  overflow: hidden;
+  color: var(--color-text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pagerLink:hover .pagerTitle,
+.relatedItem:hover .relatedTitle {
+  color: var(--color-primary);
+}
+
+.related {
+  margin-top: 28px;
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.relatedList {
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-bg-container);
+}
+
+.relatedItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.relatedItem:last-child {
+  border-bottom: 0;
+}
+
+.relatedMain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.relatedDate {
+  color: var(--color-text-quaternary);
+  font-size: 12px;
+}
+
+.relatedSide {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.relatedArrow {
+  color: var(--color-text-quaternary);
+  font-size: 11px;
+}
+
+.empty {
+  margin-top: 80px;
+}
+
+@media (max-width: 640px) {
+  .pager {
+    grid-template-columns: 1fr;
+  }
+
+  .pagerNext {
+    text-align: left;
+  }
+
+  .pagerNext .pagerLabel {
+    justify-content: flex-start;
+  }
+
+  .relatedItem {
+    gap: 10px;
+    padding: 12px;
+  }
+}

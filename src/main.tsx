@@ -4,7 +4,6 @@ import { BrowserRouter } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import '@ant-design/v5-patch-for-react-19';
-import 'katex/dist/katex.min.css';
 import App from './App';
 import './styles/global.css';
 

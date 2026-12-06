@@ -6,9 +6,10 @@
  *      并依据文件名识别 AtCoder / Codeforces / 洛谷
  *   3. 读取同名 .md 题解作为记录笔记（同目录仅一题时兼容 YYYYMMDD_Solution.md）
  *   4. 生成 src/data/generated/daily-records.ts（记录元数据 + 题解笔记）
+ *   5. 读取 题单/<专题>/*.md，生成 src/data/generated/problem-lists.ts（题单）
  *
  * 日期直接取日期文件夹名（如 20261204 → 2026-12-04），不再依赖提交时间。
- * 未推送时可用 --local 直接读取本机比赛仓库工作区。
+ * 未推送时先设置 CONTEST_LOCAL，再用 --local 直接读取本机比赛仓库工作区。
  */
 
 import { execFileSync } from 'node:child_process';
@@ -21,15 +22,144 @@ const REPO_URL = process.env.CONTEST_REPO ?? 'https://github.com/Felix777Lin/Aig
 const REPO_BRANCH = process.env.CONTEST_BRANCH ?? 'main';
 const CACHE = path.join(ROOT, '.contest-cache');
 const OUT_DATA = path.join(ROOT, 'src', 'data', 'generated', 'daily-records.ts');
+const OUT_LISTS = path.join(ROOT, 'src', 'data', 'generated', 'problem-lists.ts');
+const NOTES_DIR = path.join(ROOT, 'src', 'data', 'generated', 'notes');
 const META_FILE = path.join(ROOT, 'scripts', 'daily-meta.json');
 // 网络不可用时可用 --offline 直接读取已有缓存
 const OFFLINE = process.argv.includes('--offline') || process.env.CONTEST_OFFLINE === '1';
-// 未推送到 GitHub 时可用 --local 直接读取本机仓库工作区
+// 未推送到 GitHub 时可用 --local 直接读取本机仓库工作区（路径由 CONTEST_LOCAL 提供）
 const LOCAL = process.argv.includes('--local');
-const LOCAL_REPO = path.resolve(process.env.CONTEST_LOCAL ?? 'D:\\Aigorithm-Contest');
+const LOCAL_REPO = process.env.CONTEST_LOCAL ? path.resolve(process.env.CONTEST_LOCAL) : '';
+if (LOCAL && !LOCAL_REPO) {
+  throw new Error('使用 --local 时需要设置 CONTEST_LOCAL 指向本地数据源仓库');
+}
 const SOURCE = LOCAL ? LOCAL_REPO : CACHE;
 
 const CATEGORIES = new Set(['sorting', 'searching', 'dp', 'graph', 'tree', 'other']);
+/** 题解 frontmatter 中的 difficulty 写法 → 站点难度值 */
+const DIFFICULTIES = new Map([
+  ['easy', 'easy'],
+  ['简单', 'easy'],
+  ['medium', 'medium'],
+  ['中等', 'medium'],
+  ['hard', 'hard'],
+  ['困难', 'hard'],
+]);
+
+/** 去掉 YAML 值两侧成对的引号 */
+function unquote(value) {
+  const v = value.trim();
+  if (v.length >= 2 && (v[0] === '"' || v[0] === "'") && v[v.length - 1] === v[0]) {
+    return v.slice(1, -1);
+  }
+  return v;
+}
+
+/** 难度写法 → 站点难度值：支持中文/英文等级与数值评分（如 Codeforces 800） */
+function parseDifficulty(value) {
+  const text = (value ?? '').trim();
+  const named = DIFFICULTIES.get(text.toLowerCase());
+  if (named) return { difficulty: named };
+  const rating = Number.parseInt(text, 10);
+  if (Number.isFinite(rating) && rating > 0) {
+    return {
+      difficulty: rating < 1200 ? 'easy' : rating <= 1800 ? 'medium' : 'hard',
+      difficultyLabel: String(rating),
+    };
+  }
+  return {};
+}
+
+/** 解析 `key: value` 行（支持中文键名），返回小写键的对象 */
+function parseMetaLines(content) {
+  const meta = {};
+  for (const line of content.split(/\r?\n/)) {
+    const m = line.match(/^([\w\u4e00-\u9fa5]+)\s*:\s*(.*)$/);
+    if (m) meta[m[1].toLowerCase()] = unquote(m[2]);
+  }
+  return meta;
+}
+
+/** 标签支持 `[模拟, 贪心]` / `模拟, 贪心`，中英文逗号与顿号均可 */
+function parseTags(value) {
+  if (!value) return [];
+  const inner = value.trim().replace(/^\[/, '').replace(/\]$/, '');
+  return [...new Set(inner.split(/[,，、]/).map(unquote).filter(Boolean))];
+}
+
+/**
+ * 拆出题解中的元数据，正文写入 note，difficulty / tags 单独返回。
+ * 支持两种写法（元数据不会渲染进正文）：
+ *   1. 顶部 frontmatter：--- ... ---
+ *   2. 任意位置的 meta 代码块（通常放末尾）：
+ *      ```meta
+ *      difficulty: 中等
+ *      tags: 模拟, 贪心
+ *      ```
+ */
+function parseSolution(raw) {
+  let body = raw;
+  let meta = {};
+
+  const top = body.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (top) {
+    meta = { ...meta, ...parseMetaLines(top[1]) };
+    body = body.slice(top[0].length);
+  }
+
+  // 匹配任意位置的独立 ```meta 块；内容不允许跨过其他代码围栏，避免吞掉后面的题解
+  const block = body.match(/(?:^|\r?\n)[ \t]*```meta[ \t]*\r?\n((?:(?!```)[\s\S])*?)\r?\n[ \t]*```[ \t]*(?=\r?\n|$)/i);
+  if (block) {
+    meta = { ...meta, ...parseMetaLines(block[1]) };
+    body = body.slice(0, block.index) + body.slice(block.index + block[0].length);
+  }
+
+  return {
+    note: body.trim(),
+    ...parseDifficulty(meta.difficulty ?? meta['难度']),
+    tags: parseTags(meta.tags ?? meta['标签'] ?? meta['算法']),
+  };
+}
+
+/** 从题解首行提取题目名称：## Codeforces-469A-I Wanna Be the Guy → I Wanna Be the Guy */
+function extractProblemName(note, base) {
+  const firstLine = note.split(/\r?\n/).find((line) => line.trim());
+  if (!firstLine) return base;
+  const heading = firstLine.replace(/^#+\s*/, '').trim();
+  const index = heading.indexOf(base);
+  if (index >= 0) {
+    const name = heading.slice(index + base.length).replace(/^[\s/\-–—:：]+/, '').trim();
+    if (name) return name;
+  }
+  return heading || base;
+}
+
+/** 常见题解章节标题：这些不应被当作题目名称从正文中移除 */
+const SECTION_HEADINGS =
+  /^(题解|题意|题目|题面|题目描述|输入格式|输出格式|样例|样例解释|数据范围|提示|思路|解法|分析|证明|实现|代码|ac\s*代码|复杂度|总结)$/i;
+
+/** 去掉题解首行的题目标题，标题已作为卡片标题，避免正文重复（保留「题意」「思路」等章节标题） */
+function stripLeadingHeading(note) {
+  const lines = note.split(/\r?\n/);
+  const first = lines.findIndex((line) => line.trim());
+  if (first < 0) return note;
+  const line = lines[first].trim();
+  if (!/^#{1,6}\s+/.test(line)) return note;
+  const heading = line.replace(/^#{1,6}\s+/, '').trim();
+  if (SECTION_HEADINGS.test(heading)) return note;
+  lines.splice(first, 1);
+  return lines.join('\n').trim();
+}
+
+/** 题单 Markdown：首个一级标题作为题单名，其余正文由页面渲染 */
+function splitListTitle(markdown, fallback) {
+  const lines = markdown.split(/\r?\n/);
+  const index = lines.findIndex((line) => /^#\s+\S/.test(line));
+  if (index < 0) return { title: fallback, content: markdown.trim() };
+  const title = lines[index].replace(/^#\s+/, '').trim();
+  lines.splice(index, 1);
+  return { title: title || fallback, content: lines.join('\n').trim() };
+}
 
 /** 读取人工维护的分类映射（键为不含 .cpp 的文件名）；缺失或非法时用默认值 */
 function loadMeta() {
@@ -77,9 +207,11 @@ function ensureRepo() {
     fs.rmSync(CACHE, { recursive: true, force: true });
     console.log(`[sync] 克隆 ${REPO_URL} ...`);
     if (!cloneWithRetry(REPO_URL)) {
-      // 网络不可用时回退到本机同名仓库（仍是同一个 git 仓库与提交历史）
-      const local = process.env.CONTEST_LOCAL ?? 'D:\\Aigorithm-Contest';
-      if (!fs.existsSync(path.join(local, '.git'))) throw new Error('无法访问远程仓库，且没有可用的本地仓库副本');
+      // 网络不可用时回退到 CONTEST_LOCAL 指定的本机仓库（仍是同一个 git 仓库与提交历史）
+      const local = process.env.CONTEST_LOCAL;
+      if (!local || !fs.existsSync(path.join(local, '.git'))) {
+        throw new Error('无法访问远程仓库，且没有可用的本地仓库副本；可设置 CONTEST_LOCAL 指向本地仓库');
+      }
       console.warn(`[sync] 使用本地仓库副本：${local}`);
       git(['clone', '--quiet', local, CACHE], ROOT);
     }
@@ -149,10 +281,14 @@ function main() {
 
   const meta = loadMeta();
   const records = [];
+  // 题解按月份拆分：YYYY-MM → { recordId: note }
+  const notesByMonth = new Map();
   const usedIds = new Map();
   const stats = { atcoder: 0, codeforces: 0, luogu: 0, other: 0 };
   let skippedEmpty = 0;
   let skippedStructure = 0;
+  let noUrl = 0;
+  let noNote = 0;
 
   for (const rel of allFiles) {
     if (!rel.startsWith('Daily_Problems/') || !rel.endsWith('.cpp')) continue;
@@ -200,7 +336,12 @@ function main() {
     const noteRel =
       noteByBase.get(`${dir}/${base}`) ??
       (cppCountByDir.get(dir) === 1 ? dailyNoteByDir.get(dir) : undefined);
-    const note = noteRel ? readText(noteRel).trim() : '';
+    const parsed = noteRel
+      ? parseSolution(readText(noteRel))
+      : { note: '', difficulty: undefined, difficultyLabel: undefined, tags: [] };
+    const { difficulty, difficultyLabel, tags } = parsed;
+    const title = parsed.note ? extractProblemName(parsed.note, base) : base;
+    const note = parsed.note ? stripLeadingHeading(parsed.note) : '';
 
     const override = meta[base] ?? {};
     if (override.category && !CATEGORIES.has(override.category)) {
@@ -208,15 +349,27 @@ function main() {
     }
     const category = CATEGORIES.has(override.category) ? override.category : 'other';
 
+    const month = date.slice(0, 7);
+    if (note) {
+      const monthNotes = notesByMonth.get(month) ?? new Map();
+      monthNotes.set(id, note);
+      notesByMonth.set(month, monthNotes);
+    }
+
+    if (!url) noUrl += 1;
+    if (!note) noNote += 1;
+
     records.push({
       id,
-      title: base,
+      title,
       source,
       url,
       category,
-      tags: [],
+      tags,
       date,
-      note,
+      hasNote: Boolean(note),
+      difficulty,
+      difficultyLabel,
     });
     stats[statsKey] += 1;
   }
@@ -227,10 +380,48 @@ function main() {
   const source = `// 本文件由 scripts/sync-daily.mjs 自动生成，请勿手动修改。\n// 数据来源：${REPO_URL}（${REPO_BRANCH} 分支）Daily_Problems\nimport type { SolveRecord } from '../types';\n\nexport const DAILY_RECORDS: SolveRecord[] = ${JSON.stringify(records, null, 2)};\n`;
   fs.writeFileSync(OUT_DATA, source, 'utf8');
 
+  // 题解分片：清掉旧月份后按月输出，前端打开题解时再按需加载
+  fs.rmSync(NOTES_DIR, { recursive: true, force: true });
+  fs.mkdirSync(NOTES_DIR, { recursive: true });
+  let noteCount = 0;
+  for (const [month, monthNotes] of [...notesByMonth.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const content = `// 本文件由 scripts/sync-daily.mjs 自动生成，请勿手动修改。\n// ${month} 题解，打开该月任意题解时按需加载\nexport const NOTES: Record<string, string> = ${JSON.stringify(Object.fromEntries(monthNotes), null, 2)};\n`;
+    fs.writeFileSync(path.join(NOTES_DIR, `${month}.ts`), content, 'utf8');
+    noteCount += monthNotes.size;
+  }
+
+  // 题单：数据源仓库 题单/<专题>/<专题>.md，按专题文件夹聚合
+  const lists = [];
+  const usedListIds = new Set();
+  for (const rel of allFiles) {
+    if (!rel.startsWith('题单/') || !rel.endsWith('.md')) continue;
+    const parts = rel.split('/');
+    const folder = parts.length >= 3 ? parts[1] : path.posix.basename(rel, '.md');
+    const { title, content } = splitListTitle(readText(rel), folder);
+    const baseId = sanitizeId(folder) || `list-${lists.length + 1}`;
+    let id = baseId;
+    let suffix = 1;
+    while (usedListIds.has(id)) {
+      suffix += 1;
+      id = `${baseId}-${suffix}`;
+    }
+    usedListIds.add(id);
+    lists.push({ id, title, content });
+  }
+  lists.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+
+  fs.mkdirSync(path.dirname(OUT_LISTS), { recursive: true });
+  fs.writeFileSync(
+    OUT_LISTS,
+    `// 本文件由 scripts/sync-daily.mjs 自动生成，请勿手动修改。\n// 数据来源：${REPO_URL}（${REPO_BRANCH} 分支）题单\nimport type { ProblemList } from '../types';\n\nexport const PROBLEM_LISTS: ProblemList[] = ${JSON.stringify(lists, null, 2)};\n`,
+    'utf8',
+  );
+
   console.log('[sync] 完成');
   console.log(`[sync] AtCoder ${stats.atcoder}，Codeforces ${stats.codeforces}，洛谷 ${stats.luogu}，其他 ${stats.other}`);
-  console.log(`[sync] 共 ${records.length} 条，跳过空文件 ${skippedEmpty}，不符合目录结构 ${skippedStructure}`);
-  console.log(`[sync] 输出 ${path.relative(ROOT, OUT_DATA)}`);
+  console.log(`[sync] 共 ${records.length} 条，其中 ${noteCount} 篇题解，无题解 ${noNote} 条，无原题链接 ${noUrl} 条，跳过空文件 ${skippedEmpty}，不符合目录结构 ${skippedStructure}`);
+  console.log(`[sync] 输出 ${path.relative(ROOT, OUT_DATA)} 与 ${path.relative(ROOT, NOTES_DIR)}/`);
+  console.log(`[sync] 题单 ${lists.length} 个 → ${path.relative(ROOT, OUT_LISTS)}`);
 }
 
 main();

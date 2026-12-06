@@ -1,13 +1,28 @@
 .panel {
   background: var(--color-bg-container);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 18px 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px 24px;
 }
 
+/* 标题前的短竖线作为统一的面板锚点，弱化「再来一张卡片」的观感 */
 .title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 16px;
   font-size: 15px;
   font-weight: 600;
+  line-height: 1.4;
   color: var(--color-text);
+}
+
+.title::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--color-primary);
 }

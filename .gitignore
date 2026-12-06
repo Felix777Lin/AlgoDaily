@@ -7,3 +7,7 @@ dist
 .env
 .env.*
 !.env.example
+.screenshots/
+.trae-html-share-packages/
+.trae/
+.vscode/

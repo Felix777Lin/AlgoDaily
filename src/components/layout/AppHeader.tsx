@@ -33,7 +33,7 @@ export default function AppHeader() {
         <div className={styles.right}>
           <Menu
             mode="horizontal"
-            selectedKeys={[pathname]}
+            selectedKeys={[pathname.startsWith('/problem/') ? '/archive' : pathname]}
             items={menuItems}
             onClick={({ key }) => navigate(key)}
             className={styles.menu}

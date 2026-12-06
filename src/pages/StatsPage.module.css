@@ -1,8 +1,5 @@
 /* 趋势面板与下方双栏、双栏与热力图面板的间距（面板本体样式由 Panel 组件提供） */
-.trendPanel {
-  margin-bottom: 16px;
-}
-
+.trendPanel,
 .distPanel {
   margin-bottom: 16px;
 }

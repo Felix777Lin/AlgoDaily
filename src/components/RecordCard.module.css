@@ -1,8 +1,20 @@
 .card {
   background: var(--color-bg-container);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 18px 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px 24px;
+}
+
+/* 首页按天分组内：平铺行 + 分隔线，不再卡片套卡片 */
+.cardFlat {
+  padding: 2px 0 0;
+}
+
+.cardFlat + .cardFlat {
+  margin-top: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
 }
 
 .header {
@@ -13,6 +25,8 @@
   margin: 0 0 10px;
   font-size: 17px;
   font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
   color: var(--color-text);
 }
 
@@ -25,12 +39,6 @@ a.titleLink:focus {
   color: var(--color-primary);
 }
 
-.titleIcon {
-  margin-left: 6px;
-  font-size: 13px;
-  color: var(--color-text-tertiary);
-}
-
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -40,12 +48,9 @@ a.titleLink:focus {
 
 .meta :global(.ant-tag) {
   margin-inline-end: 0;
-}
-
-.sourceTag {
-  color: var(--color-text-secondary);
-  background: var(--color-fill-tertiary);
-  border-color: var(--color-border);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 20px;
 }
 
 /* 可点击标签（归档页筛选 / 今日页跳转） */
@@ -57,16 +62,30 @@ a.titleLink:focus {
 
 .tagClickable:hover {
   color: var(--color-primary) !important;
-  border-color: var(--color-primary) !important;
+  border-color: var(--color-primary-border) !important;
+  background: var(--color-primary-bg) !important;
 }
 
 .dateRow {
   font-size: 12px;
+  letter-spacing: 0.02em;
   color: var(--color-text-tertiary);
   font-variant-numeric: tabular-nums;
 }
 
-.panelLabel {
-  font-weight: 500;
+/* 题解区：不再折叠，直接用分隔线和标题平铺在记录下方 */
+.noteSection {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
 }
 
+.noteHeading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}

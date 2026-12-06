@@ -1,58 +1,39 @@
-import { useState } from 'react';
-import { Collapse, Tag } from 'antd';
-import { BookOutlined, ExportOutlined } from '@ant-design/icons';
+import { memo } from 'react';
+import { Tag } from 'antd';
+import { BookOutlined } from '@ant-design/icons';
+import { Link } from 'react-router-dom';
 import type { SolveRecord } from '../data/types';
 import { CATEGORY_LABELS } from '../data/types';
-import Markdown from './Markdown';
+import { problemPath } from '../config/navigation';
+import DifficultyTag from './common/DifficultyTag';
+import NoteContent from './NoteContent';
 import styles from './RecordCard.module.css';
 
 interface Props {
   record: SolveRecord;
-  /** 笔记是否默认展开（今日页展开，归档页收起） */
-  defaultNoteOpen?: boolean;
+  /** 平铺行样式：嵌在按天分组卡片内时使用，避免卡片套卡片 */
+  flat?: boolean;
   /** 传入后分类标签可点击（归档页用于筛选） */
   onCategoryClick?: (cat: SolveRecord['category']) => void;
   /** 传入后标签可点击（归档页用于筛选，今日页跳归档带标签） */
   onTagClick?: (tag: string) => void;
 }
 
-export default function RecordCard({
-  record,
-  defaultNoteOpen = false,
-  onCategoryClick,
-  onTagClick,
-}: Props) {
-  const [openKeys, setOpenKeys] = useState<string[]>(
-    defaultNoteOpen && record.note ? ['note'] : [],
-  );
+/**
+ * 单条刷题记录卡片。题解不再折叠，直接平铺展示；
+ * 首页由按天分组控制整体内容量，归档页仍用抽屉查看题解。
+ */
+function RecordCard({ record, flat = false, onCategoryClick, onTagClick }: Props) {
+  const hasNote = Boolean(record.hasNote);
 
-  const panels = [
-    ...(record.note
-      ? [
-          {
-            key: 'note',
-            label: (
-              <span className={styles.panelLabel}>
-                <BookOutlined /> 题解
-              </span>
-            ),
-            children: <Markdown content={record.note} />,
-          },
-        ]
-      : []),
-  ];
-
-  const title = record.url ? (
-    <a href={record.url} target="_blank" rel="noreferrer" className={styles.titleLink}>
+  const title = (
+    <Link to={problemPath(record.id)} className={styles.titleLink}>
       {record.title}
-      <ExportOutlined className={styles.titleIcon} />
-    </a>
-  ) : (
-    <span className={styles.titleLink}>{record.title}</span>
+    </Link>
   );
 
   return (
-    <div className={styles.card}>
+    <div className={flat ? styles.cardFlat : styles.card}>
       <div className={styles.header}>
         <h3 className={styles.title}>{title}</h3>
         <div className={styles.meta}>
@@ -61,18 +42,19 @@ export default function RecordCard({
               {record.solved ? '独立解出' : '看了题解'}
             </Tag>
           )}
-          {onCategoryClick ? (
-            <Tag
-              color="geekblue"
-              className={styles.tagClickable}
-              onClick={() => onCategoryClick(record.category)}
-            >
-              {CATEGORY_LABELS[record.category]}
-            </Tag>
-          ) : (
-            <Tag color="geekblue">{CATEGORY_LABELS[record.category]}</Tag>
-          )}
-          <Tag className={styles.sourceTag}>{record.source}</Tag>
+          <DifficultyTag record={record} />
+          {record.category !== 'other' &&
+            (onCategoryClick ? (
+              <Tag
+                color="geekblue"
+                className={styles.tagClickable}
+                onClick={() => onCategoryClick(record.category)}
+              >
+                {CATEGORY_LABELS[record.category]}
+              </Tag>
+            ) : (
+              <Tag color="geekblue">{CATEGORY_LABELS[record.category]}</Tag>
+            ))}
           {record.tags.map((t) =>
             onTagClick ? (
               <Tag
@@ -92,14 +74,16 @@ export default function RecordCard({
         <div className={styles.dateRow}>{record.date}</div>
       </div>
 
-      {panels.length > 0 && (
-        <Collapse
-          items={panels}
-          activeKey={openKeys}
-          onChange={(keys) => setOpenKeys(Array.isArray(keys) ? keys : [keys])}
-          className={styles.collapse}
-        />
+      {hasNote && (
+        <section className={styles.noteSection}>
+          <h4 className={styles.noteHeading}>
+            <BookOutlined /> 题解
+          </h4>
+          <NoteContent record={record} />
+        </section>
       )}
     </div>
   );
 }
+
+export default memo(RecordCard);

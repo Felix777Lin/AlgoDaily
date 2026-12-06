@@ -2,13 +2,16 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Layout, Spin } from 'antd';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import AppHeader from './components/layout/AppHeader';
+import AppFooter from './components/layout/AppFooter';
 import { NAV_ITEMS } from './config/navigation';
 import styles from './App.module.css';
 
 // 页面级代码分割：按路由懒加载，减小首屏包体
 const TodayPage = lazy(() => import('./pages/TodayPage'));
 const ArchivePage = lazy(() => import('./pages/ArchivePage'));
+const ListsPage = lazy(() => import('./pages/ListsPage'));
 const StatsPage = lazy(() => import('./pages/StatsPage'));
+const ProblemDetailPage = lazy(() => import('./pages/ProblemDetailPage'));
 
 const { Content } = Layout;
 
@@ -18,6 +21,8 @@ export default function App() {
 
   // 浏览器标签页标题随页面切换
   useEffect(() => {
+    // 详情页标题包含动态题名，由页面自身设置
+    if (pathname.startsWith('/problem/')) return;
     const item = NAV_ITEMS.find((n) => n.key === pathname);
     document.title = item ? `${item.title} · AlgoDaily` : 'AlgoDaily';
   }, [pathname]);
@@ -37,12 +42,15 @@ export default function App() {
             <Routes>
               <Route path="/" element={<TodayPage />} />
               <Route path="/archive" element={<ArchivePage />} />
+              <Route path="/lists" element={<ListsPage />} />
               <Route path="/stats" element={<StatsPage />} />
+              <Route path="/problem/:id" element={<ProblemDetailPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
         </div>
       </Content>
+      <AppFooter />
     </Layout>
   );
 }

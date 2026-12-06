@@ -1,101 +1,41 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Drawer, Empty, Input, Select, Timeline } from 'antd';
+import { Drawer, Empty, Input, Select } from 'antd';
 import {
   AppstoreOutlined,
   BookOutlined,
-  ExportOutlined,
+  RightOutlined,
   SearchOutlined,
   TagsOutlined,
 } from '@ant-design/icons';
-import { useSearchParams } from 'react-router-dom';
-import Markdown from '../components/Markdown';
+import { Link, useSearchParams } from 'react-router-dom';
+import NoteContent from '../components/NoteContent';
+import DifficultyTag from '../components/common/DifficultyTag';
 import PageHeader from '../components/common/PageHeader';
-import PageStatus from '../components/common/PageStatus';
 import type { Category, SolveRecord } from '../data/types';
 import { CATEGORY_LABELS } from '../data/types';
-import { useRecords } from '../hooks/useRecords';
+import { problemPath } from '../config/navigation';
+import { fullDate, monthLabel } from '../utils/daily';
+import { RECORDS } from '../data/records';
 import styles from './ArchivePage.module.css';
 
 const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ label, value }));
 
-const MONTH_NAMES = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
-function monthLabel(ym: string): string {
-  const [y, m] = ym.split('-').map(Number);
-  return `${y} 年 ${MONTH_NAMES[m - 1]}`;
-}
-
-/** 2026-12-04 → 12月4日 · 周五 */
-function dateLabel(dateKey: string): string {
-  const d = new Date(`${dateKey}T00:00:00`);
-  return `${d.getMonth() + 1}月${d.getDate()}日 · 周${WEEKDAYS[d.getDay()]}`;
-}
-
-interface RowProps {
-  record: SolveRecord;
-  onCategoryClick: (cat: Category) => void;
-  onTagClick: (tag: string) => void;
-  onOpen: (record: SolveRecord) => void;
-}
-
-/** 时间线内的单条紧凑记录 */
-function RecordRow({ record, onCategoryClick, onTagClick, onOpen }: RowProps) {
+/** 日期行内的一道题：题名进入可分享的详情页；日期和行尾箭头仍提供快速预览 */
+function ProblemItem({ record }: { record: SolveRecord }) {
   return (
-    <div className={styles.row}>
-      <div className={styles.rowMain}>
-        {record.url ? (
-          <a href={record.url} target="_blank" rel="noreferrer" className={styles.rowTitle}>
-            {record.title}
-            <ExportOutlined className={styles.externalIcon} />
-          </a>
-        ) : (
-          <span className={styles.rowTitle}>{record.title}</span>
-        )}
-        <span className={styles.source}>{record.source}</span>
-        {record.category !== 'other' && (
-          <button
-            type="button"
-            className={styles.chip}
-            onClick={() => onCategoryClick(record.category)}
-          >
-            {CATEGORY_LABELS[record.category]}
-          </button>
-        )}
-        {record.tags.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            className={styles.chip}
-            onClick={() => onTagClick(tag)}
-          >
-            {tag}
-          </button>
-        ))}
-        {typeof record.solved === 'boolean' && (
-          <span className={record.solved ? styles.solved : styles.reviewed}>
-            {record.solved ? '独立' : '看题解'}
-          </span>
-        )}
-      </div>
-      <div className={styles.rowActions}>
-        {record.note && (
-          <Button
-            type="text"
-            size="small"
-            icon={<BookOutlined />}
-            onClick={() => onOpen(record)}
-          >
-            题解
-          </Button>
-        )}
-      </div>
-    </div>
+    <Link
+      className={styles.problemItem}
+      to={problemPath(record.id)}
+      title={`查看 ${record.title} 的题解详情`}
+    >
+      <span className={styles.problemTitle}>{record.title}</span>
+      <DifficultyTag record={record} size="sm" />
+    </Link>
   );
 }
 
 export default function ArchivePage() {
-  const { records, loading, error } = useRecords();
+  const records = RECORDS;
   const [searchParams, setSearchParams] = useSearchParams();
   // 分类：多选，初始值来自 URL（?cat=dp&cat=graph）
   const [selectedCats, setSelectedCats] = useState<Category[]>(() =>
@@ -105,6 +45,16 @@ export default function ArchivePage() {
   // 标签筛选：初始值来自 URL（今日页点击标签跳转 /archive?tag=xxx）
   const [selectedTags, setSelectedTags] = useState<string[]>(() => searchParams.getAll('tag'));
   const [drawer, setDrawer] = useState<SolveRecord | null>(null);
+  // 同一天多于一道题时，日期列/行尾箭头先打开当天的题目列表
+  const [dayDrawer, setDayDrawer] = useState<{ date: string; list: SolveRecord[] } | null>(null);
+
+  const openDay = (date: string, list: SolveRecord[]) => {
+    if (list.length === 1) {
+      setDrawer(list[0]);
+    } else {
+      setDayDrawer({ date, list });
+    }
+  };
 
   // 筛选变化写回 URL，刷新/分享后仍保留筛选
   useEffect(() => {
@@ -122,11 +72,11 @@ export default function ArchivePage() {
         (selectedCats.length === 0 || selectedCats.includes(r.category)) &&
         // 标签：须同时包含所有选中标签（AND 语义）
         selectedTags.every((t) => r.tags.includes(t)) &&
-        // 关键词：标题 / 标签 / 来源 / 笔记，不区分大小写
+        // 关键词：标题 / 标签 / 来源（题解按需加载，不参与搜索）
         (kw === '' ||
           r.title.toLowerCase().includes(kw) ||
+          r.id.toLowerCase().includes(kw) ||
           r.source.toLowerCase().includes(kw) ||
-          (r.note ?? '').toLowerCase().includes(kw) ||
           r.tags.some((t) => t.toLowerCase().includes(kw))),
     );
   }, [records, selectedCats, selectedTags, keyword]);
@@ -137,20 +87,6 @@ export default function ArchivePage() {
     for (const r of records) for (const t of r.tags) set.add(t);
     return [...set].sort((a, b) => a.localeCompare(b)).map((t) => ({ label: t, value: t }));
   }, [records]);
-
-  /** 点击记录上的标签 = 勾选/取消该筛选 */
-  const handleTagClick = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
-    );
-  };
-
-  /** 点击记录上的分类 = 勾选/取消该筛选 */
-  const handleCategoryClick = (cat: Category) => {
-    setSelectedCats((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
-    );
-  };
 
   // 按月份分组，月份降序；组内再按日期分组，日期降序
   const monthGroups = useMemo(() => {
@@ -176,20 +112,17 @@ export default function ArchivePage() {
       }));
   }, [filtered]);
 
+  const recordedDays = useMemo(() => new Set(records.map((r) => r.date)).size, [records]);
   const solvedCount = records.filter((r) => r.solved).length;
-
-  if (loading) {
-    return <PageStatus loading />;
-  }
 
   return (
     <div>
       <PageHeader
         title="归档"
-        sub={`共 ${records.length} 条记录 · 独立解出 ${solvedCount} 条`}
+        sub={`共收录 ${recordedDays} 天 · ${records.length} 条记录${
+          solvedCount > 0 ? ` · 独立解出 ${solvedCount} 条` : ''
+        }`}
       />
-
-      <PageStatus error={error} />
 
       <div className={styles.toolbar}>
         <Select
@@ -206,7 +139,7 @@ export default function ArchivePage() {
         <Input
           allowClear
           prefix={<SearchOutlined />}
-          placeholder="搜索标题 / 标签 / 来源 / 题解"
+          placeholder="搜索题名 / 题号 / 标签 / 来源"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           className={styles.searchInput}
@@ -226,41 +159,65 @@ export default function ArchivePage() {
 
       {monthGroups.length === 0 ? (
         <Empty
-          description="还没有归档记录，添加刷题记录后这里会自动出现"
+          description={
+            records.length === 0
+              ? '还没有归档记录，添加刷题记录后这里会自动出现'
+              : '没有符合筛选条件的记录，换个条件试试'
+          }
           className={styles.empty}
         />
       ) : (
         monthGroups.map(({ month, count, days }) => (
           <section key={month} className={styles.monthGroup}>
-            <h3 className={styles.monthTitle}>
-              {monthLabel(month)}
-              <span className={styles.monthCount}>{count} 条</span>
-            </h3>
-            <Timeline
-              className={styles.timeline}
-              items={days.map(([date, list]) => ({
-                color: 'blue',
-                children: (
-                  <div key={date} className={styles.dayBlock}>
-                    <div className={styles.dayHead}>
-                      <span className={styles.dayDate}>{dateLabel(date)}</span>
-                      <span className={styles.dayCount}>{list.length} 题</span>
-                    </div>
-                    <div className={styles.rows}>
-                      {list.map((record) => (
-                        <RecordRow
-                          key={record.id}
-                          record={record}
-                          onCategoryClick={handleCategoryClick}
-                          onTagClick={handleTagClick}
-                          onOpen={(r) => setDrawer(r)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ),
-              }))}
-            />
+            <div className={styles.monthHeader}>
+              <h3 className={styles.monthTitle}>{monthLabel(month)}</h3>
+              <span className={styles.monthCount}>
+                {days.length} 天 · {count} 题
+              </span>
+            </div>
+
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">日期</th>
+                  <th scope="col">题目</th>
+                  <th scope="col" aria-label="操作" />
+                </tr>
+              </thead>
+              <tbody>
+                {days.map(([date, list]) => (
+                  <tr key={date}>
+                    <td>
+                      <button
+                        type="button"
+                        className={styles.dateButton}
+                        onClick={() => openDay(date, list)}
+                        title={`查看 ${fullDate(date)} 的题解`}
+                      >
+                        <span className={styles.dateMain}>{fullDate(date)}</span>
+                      </button>
+                    </td>
+                    <td>
+                      <div className={styles.problemList}>
+                        {list.map((record) => (
+                          <ProblemItem key={record.id} record={record} />
+                        ))}
+                      </div>
+                    </td>
+                    <td className={styles.actionCell}>
+                      <button
+                        type="button"
+                        className={styles.rowAction}
+                        onClick={() => openDay(date, list)}
+                        aria-label={`查看 ${fullDate(date)} 的题解`}
+                      >
+                        <RightOutlined />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </section>
         ))
       )}
@@ -268,10 +225,40 @@ export default function ArchivePage() {
       <Drawer
         open={drawer !== null}
         onClose={() => setDrawer(null)}
-        width={720}
+        width="min(720px, 100vw)"
         title={drawer ? `题解 · ${drawer.title}` : ''}
+        extra={
+          drawer ? (
+            <Link to={problemPath(drawer.id)}>完整详情</Link>
+          ) : undefined
+        }
       >
-        {drawer?.note && <Markdown content={drawer.note} />}
+        {drawer && <NoteContent key={drawer.id} record={drawer} />}
+      </Drawer>
+
+      <Drawer
+        open={dayDrawer !== null}
+        onClose={() => setDayDrawer(null)}
+        width="min(420px, 100vw)"
+        title={dayDrawer ? `${fullDate(dayDrawer.date)} · ${dayDrawer.list.length} 题` : ''}
+      >
+        <div className={styles.dayDrawerList}>
+          {dayDrawer?.list.map((record) => (
+            <button
+              key={record.id}
+              type="button"
+              className={styles.dayDrawerItem}
+              onClick={() => {
+                setDayDrawer(null);
+                setDrawer(record);
+              }}
+            >
+              <span className={styles.problemTitle}>{record.title}</span>
+              <DifficultyTag record={record} size="sm" />
+              <BookOutlined className={styles.problemIcon} />
+            </button>
+          ))}
+        </div>
       </Drawer>
     </div>
   );

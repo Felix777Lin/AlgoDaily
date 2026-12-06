@@ -4,8 +4,8 @@ import styles from './PageHeader.module.css';
 interface Props {
   /** 页面主标题 */
   title: string;
-  /** 标题下的小字说明：日期、统计数或一句描述 */
-  sub?: string;
+  /** 标题下的小字说明：日期、统计数、实时时钟等 */
+  sub?: ReactNode;
   /** 右侧动作区：按钮、切换器等 */
   actions?: ReactNode;
 }

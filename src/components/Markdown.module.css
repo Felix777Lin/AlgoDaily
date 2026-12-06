@@ -58,8 +58,6 @@
 .note pre code {
   padding: 0;
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: 13px;
 }
 
 .note :global(.katex-display) {

@@ -1,31 +1,296 @@
-/* 首页热力图面板 */
-.heatmapPanel {
-  margin-bottom: 20px;
+/* 页头简介与数据概览 */
+.headerSub {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-.empty {
-  margin-top: 40px;
+.headerLink {
+  color: var(--color-text-tertiary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 2px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.headerLink:hover {
+  color: var(--color-primary);
+  text-decoration-color: var(--color-primary-border);
+}
+
+.headerStats {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+
+.headerDot {
+  color: var(--color-text-quaternary);
+}
+
+/* 最近 7 天速览：点击平滑滚动到对应日期 */
+.recentStrip {
+  margin-bottom: 16px;
+}
+
+.recentHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+}
+
+.recentHead::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--color-primary);
+}
+
+.recentDays {
+  display: flex;
+  gap: 8px;
+}
+
+.recentDay,
+.tagChip {
+  border: 1px solid var(--color-border-strong);
   background: var(--color-bg-container);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 60px 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recentDay {
+  flex: 1 1 0;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recentDay:hover {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-bg);
+}
+
+.recentDay:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 2px;
+}
+
+.recentDayToday {
+  border-color: var(--color-primary-border);
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.06);
+}
+
+.recentDate {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.recentDayToday .recentDate {
+  color: var(--color-primary);
+}
+
+.recentWeek {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+.recentCount {
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.recentDayEmpty .recentCount {
+  color: var(--color-text-quaternary);
+}
+
+/* 按天分组的滚动锚点：避开吸顶导航 */
+.dayAnchor {
+  scroll-margin-top: 80px;
+}
+
+@media (max-width: 760px) {
+  .recentDays {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .recentDays::-webkit-scrollbar {
+    display: none;
+  }
+
+  .recentDay {
+    flex: 0 0 92px;
+    max-width: none;
+  }
+}
+
+/* 首页标签速览面板 */
+.tagPanel {
+  margin-bottom: 24px;
+}
+
+/* 面板标题：标签总数做成弱化胶囊 */
+.panelTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panelBadge {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  background: var(--color-fill-tertiary);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+/* —— 标签云 —— */
+
+.tagCloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.tagChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  line-height: 1.2;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tagChip:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-bg);
+}
+
+.tagChip:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 2px;
+}
+
+/* 使用最多的前 3 个标签用主色浅底突出 */
+.tagHot {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary);
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-bg);
+}
+
+.tagHot:hover {
+  background: var(--color-primary-bg-hover);
+}
+
+/* 次常用的标签略微放大 */
+.tagWarm {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.tagCount {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tagHot .tagCount {
+  color: var(--color-primary);
+  opacity: 0.75;
+}
+
+.tagHint {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--color-text-quaternary);
+}
+
+.tagEmpty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+/* 无记录的日子：虚线框 + 弱化文字，和真实记录区分开 */
+.restDay {
+  margin-bottom: 12px;
+  background: transparent;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  padding: 12px 20px;
+}
+
+/* 今天即使没记录，也用主色描边保持定位 */
+.restToday {
+  border-color: var(--color-primary-border);
+}
+
+.restText {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--color-text-quaternary);
 }
 
 /* ===== 按天分组的记录流（ghost Collapse，每组一张独立卡片） ===== */
 
-/* 每个日期组：白底圆角卡片（ghost Collapse 的 item 覆盖） */
-.dayCollapse :global(.ant-collapse-item) {
+/* 每个日期组：白底圆角卡片（ghost Collapse 的 item 覆盖）。
+   只作用于直接子级，避免影响记录内部「题解」折叠面板 */
+.dayCollapse > :global(.ant-collapse-item) {
   margin-bottom: 12px;
   background: var(--color-bg-container);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* 今天：主色描边 + 极淡外圈，默认展开时也能一眼定位 */
+.todayCard > :global(.ant-collapse-item) {
+  border-color: var(--color-primary-border);
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.06), var(--shadow-card);
 }
 
 /* 组头：日期 + 题数 */
-.dayCollapse :global(.ant-collapse-header) {
-  padding: 13px 18px !important;
+.dayCollapse > :global(.ant-collapse-item) > :global(.ant-collapse-header) {
+  padding: 14px 20px !important;
   align-items: center;
+  transition: background-color 0.2s ease;
+}
+
+.dayCollapse > :global(.ant-collapse-item) > :global(.ant-collapse-header):hover {
+  background: #fafbfc;
 }
 
 .dayHead {
@@ -38,7 +303,13 @@
 .dayName {
   font-size: 15px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--color-text);
+}
+
+.todayCard .dayName,
+.restToday .dayName {
+  color: var(--color-primary);
 }
 
 /* 过往日期弱化一点，突出「今天」 */
@@ -49,21 +320,28 @@
 
 .dayCount {
   font-size: 12px;
+  font-weight: 500;
   color: var(--color-text-tertiary);
   background: var(--color-fill-tertiary);
-  padding: 1px 8px;
+  padding: 1px 9px;
   border-radius: 999px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* 组内记录列表与卡片内边距 */
-.dayCollapse :global(.ant-collapse-content-box) {
-  padding: 0 18px 16px !important;
+.todayCard .dayCount,
+.restToday .dayCount {
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+/* 组内记录列表：记录改为平铺行，避免卡片套卡片 */
+.dayCollapse > :global(.ant-collapse-item) > :global(.ant-collapse-content) > :global(.ant-collapse-content-box) {
+  padding: 0 20px 18px !important;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 
 /* ===== 无限滚动 ===== */
@@ -75,10 +353,22 @@
   padding: 24px 0;
 }
 
-/* 全部加载完的结束语 */
+/* 全部加载完的结束语：两侧细线收束 */
 .endMark {
-  text-align: center;
-  padding: 16px 0 4px;
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   color: var(--color-text-quaternary);
+}
+
+.endMark::before,
+.endMark::after {
+  content: '';
+  width: 36px;
+  height: 1px;
+  background: var(--color-border-strong);
 }

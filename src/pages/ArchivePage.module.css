@@ -1,13 +1,10 @@
+/* 筛选栏：不再包一层卡片，保持归档区干净 */
 .toolbar {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
-  background: var(--color-bg-container);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 12px 16px;
+  margin-bottom: 20px;
 }
 
 .searchInput {
@@ -16,189 +13,312 @@
   max-width: 320px;
 }
 
-/* 分类多选筛选 */
 .catSelect {
   min-width: 140px;
   max-width: 200px;
 }
 
-/* 标签多选筛选：固定合理宽度，超出折叠为 +N */
 .tagSelect {
   min-width: 150px;
   max-width: 220px;
 }
 
+/* —— 月份卡片 —— */
+
 .monthGroup {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+  background: var(--color-bg-container);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.monthHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
 }
 
 .monthTitle {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 15px;
   font-weight: 600;
   color: var(--color-text);
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
 }
 
 .monthCount {
   font-size: 12px;
-  font-weight: 400;
   color: var(--color-text-tertiary);
+  white-space: nowrap;
 }
 
-/* —— 日期时间线 —— */
+/* —— 日期 / 题目表格 —— */
 
-.timeline {
-  padding-top: 4px;
+.table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.timeline :global(.ant-timeline-item) {
-  padding-bottom: 18px;
-}
-
-.timeline :global(.ant-timeline-item:last-child) {
-  padding-bottom: 0;
-}
-
-.timeline :global(.ant-timeline-item-tail) {
-  border-inline-start: 1px solid var(--color-border);
-}
-
-.timeline :global(.ant-timeline-item-head) {
-  background: var(--color-bg-container);
-}
-
-.timeline :global(.ant-timeline-item-content) {
-  margin-inline-start: 22px;
-  top: -3px;
-}
-
-.dayBlock {
-  min-width: 0;
-}
-
-.dayHead {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.dayDate {
-  font-size: 14px;
+.table th {
+  padding: 8px 20px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-fill-quaternary);
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+  text-align: left;
+}
+
+.table th:first-child,
+.table td:first-child {
+  width: 170px;
+}
+
+.table td {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.table tbody tr:nth-child(even) {
+  background: var(--color-fill-quaternary);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table th:last-child,
+.table td:last-child {
+  width: 36px;
+  padding-left: 0;
+  padding-right: 20px;
+  text-align: right;
+}
+
+.table td.actionCell {
+  vertical-align: middle;
+}
+
+/* 日期与题目按钮共用的重置样式 */
+.dateButton,
+.problemItem {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+/* 日期本身可点击：单题日直接打开题解，多题日打开当天题目列表 */
+.dateButton {
+  padding: 0;
+}
+
+.dateButton:hover .dateMain {
+  color: var(--color-primary);
+}
+
+.dateButton:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 2px;
+}
+
+.dateMain {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
 
-.dayCount {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-}
-
-.rows {
-  border-top: 1px solid var(--color-border);
-}
-
-.row {
+/* 每题一行：题名和难度标签整体可点击 */
+.problemList {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 8px;
-  border-bottom: 1px solid var(--color-border);
-  transition: background-color 0.15s ease;
-}
-
-.row:hover {
-  background: var(--color-fill-quaternary);
-}
-
-.rowMain {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
 }
 
-.rowTitle {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text);
-}
-
-a.rowTitle:hover,
-a.rowTitle:focus {
-  color: var(--color-primary);
-}
-
-.externalIcon {
-  margin-left: 4px;
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-}
-
-.source {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-}
-
-.chip {
-  border: 0;
-  background: var(--color-fill-tertiary);
+.problemItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-left: -6px;
+  padding: 0 6px;
   color: var(--color-text-secondary);
-  font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 20px;
-  padding: 0 8px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 
-.chip:hover {
+.problemItem:hover {
   color: var(--color-primary);
+}
+
+.problemItem:hover .problemTitle {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.problemItem:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 1px;
+}
+
+.problemTitle {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.problemIcon {
+  flex: none;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+  transition: color 0.15s ease;
+}
+
+/* 行尾箭头：和参考站一样放到最右侧 */
+.rowAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.rowAction:hover {
+  color: var(--color-primary);
+}
+
+.rowAction:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 2px;
+}
+
+/* 同一天多题时，日期/箭头打开的当天题目列表 */
+.dayDrawerList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dayDrawerItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-container);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dayDrawerItem:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary-border);
   background: var(--color-primary-bg);
 }
 
-.solved {
-  font-size: 12px;
-  color: var(--color-success);
+.dayDrawerItem:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 2px;
 }
 
-.reviewed {
-  font-size: 12px;
-  color: var(--color-warning);
+.dayDrawerItem .problemTitle {
+  flex: 1;
 }
 
-.rowActions {
-  display: flex;
-  flex-shrink: 0;
-}
-
-.rowActions :global(.ant-btn) {
-  color: var(--color-text-tertiary);
-}
-
-@media (max-width: 600px) {
-  .row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-
-  .rowActions {
-    margin-left: -8px;
-  }
+.dayDrawerItem:hover .problemIcon {
+  color: var(--color-primary);
 }
 
 .empty {
-  margin-top: 60px;
+  margin-top: 40px;
   background: var(--color-bg-container);
   border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 60px 0;
+}
+
+@media (max-width: 760px) {
+  .toolbar {
+    gap: 8px;
+  }
+
+  .searchInput,
+  .catSelect,
+  .tagSelect {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .monthHeader {
+    padding: 14px 16px 10px;
+  }
+
+  /* 移动端把表格折叠成上下两段：日期在上，题目在下 */
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table tr:last-child {
+    border-bottom: none;
+  }
+
+  .table td {
+    padding: 0;
+    border: none;
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    display: none;
+  }
+
+  .table td:first-child {
+    width: auto;
+    margin-bottom: 6px;
+  }
+
 }

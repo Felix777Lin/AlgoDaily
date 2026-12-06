@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ActivityCalendar, type Activity } from 'react-activity-calendar';
 import 'react-activity-calendar/tooltips.css';
-import { formatDate } from '../utils/daily';
+import { formatDate, MONTH_NAMES, WEEKDAYS } from '../utils/daily';
 import styles from './Heatmap.module.css';
 
 interface Props {
@@ -54,17 +54,14 @@ export default function Heatmap({ counts, year = new Date().getFullYear() }: Pro
       colorScheme="light"
       theme={THEME}
       weekStart={1}
-      blockSize={11}
+      blockSize={12}
       blockMargin={3}
-      blockRadius={2}
+      blockRadius={3}
       fontSize={12}
       showWeekdayLabels={['mon', 'wed', 'fri']}
       labels={{
-        weekdays: ['日', '一', '二', '三', '四', '五', '六'],
-        months: [
-          '1月', '2月', '3月', '4月', '5月', '6月',
-          '7月', '8月', '9月', '10月', '11月', '12月',
-        ],
+        weekdays: WEEKDAYS,
+        months: MONTH_NAMES,
         totalCount: '共 {{count}} 次',
         legend: { less: '少', more: '多' },
       }}

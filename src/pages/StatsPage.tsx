@@ -8,9 +8,8 @@ import type { Category } from '../data/types';
 import { CATEGORY_LABELS } from '../data/types';
 import { RECORDS } from '../data/records';
 import { countByDate } from '../utils/heatmap';
+import { MONTH_NAMES } from '../utils/daily';
 import styles from './StatsPage.module.css';
-
-const MONTH_NAMES = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 export default function StatsPage() {
   const records = RECORDS;
