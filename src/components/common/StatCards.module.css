@@ -1,5 +1,6 @@
 .row {
   display: grid;
+  grid-template-columns: repeat(var(--stat-cols, 3), 1fr);
   gap: 16px;
   margin-bottom: 16px;
 }
@@ -22,4 +23,11 @@
   margin-top: 4px;
   font-size: 13px;
   color: var(--color-text-tertiary);
+}
+
+/* 窄屏改为两列，避免数字被挤成竖排 */
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

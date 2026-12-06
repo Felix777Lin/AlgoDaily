@@ -6,7 +6,7 @@ import StatCards from '../components/common/StatCards';
 import Panel from '../components/common/Panel';
 import { RECORDS } from '../data/records';
 import { countByDate } from '../utils/heatmap';
-import { MONTH_NAMES } from '../utils/daily';
+import { MONTH_NAMES, addDays, todayKey } from '../utils/daily';
 import styles from './StatsPage.module.css';
 
 export default function StatsPage() {
@@ -28,6 +28,19 @@ export default function StatsPage() {
   );
   const sourceCount = new Set(scopedRecords.map((r) => r.source)).size;
   const categoryCount = new Set(scopedRecords.map((r) => r.category)).size;
+
+  // 连续打卡：从今天往前数；今天还没做题时从昨天开始算，避免白天显示中断
+  const streak = useMemo(() => {
+    const days = new Set(records.map((r) => r.date));
+    let cursor = todayKey();
+    if (!days.has(cursor)) cursor = addDays(cursor, -1);
+    let count = 0;
+    while (days.has(cursor)) {
+      count += 1;
+      cursor = addDays(cursor, -1);
+    }
+    return count;
+  }, [records]);
 
   // 月度/年度趋势：'all' 按年聚合，选中年份按 12 个月聚合
   const trend = useMemo(() => {
@@ -76,6 +89,7 @@ export default function StatsPage() {
 
       <StatCards
         items={[
+          { value: streak, label: '连续打卡（天）' },
           { value: scopedRecords.length, label: '刷题总数' },
           { value: sourceCount, label: '题目来源' },
           { value: categoryCount, label: '涉及分类' },

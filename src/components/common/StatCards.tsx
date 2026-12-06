@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import styles from './StatCards.module.css';
 
 export interface StatItem {
@@ -17,7 +18,10 @@ interface Props {
  */
 export default function StatCards({ items }: Props) {
   return (
-    <div className={styles.row} style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+    <div
+      className={styles.row}
+      style={{ '--stat-cols': items.length } as CSSProperties}
+    >
       {items.map((item) => (
         <div key={item.label} className={styles.card}>
           <div className={styles.value}>{item.value}</div>

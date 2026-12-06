@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Layout, Spin } from 'antd';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import AppHeader from './components/layout/AppHeader';
 import AppFooter from './components/layout/AppFooter';
 import { NAV_ITEMS } from './config/navigation';
@@ -13,6 +13,7 @@ const ListsPage = lazy(() => import('./pages/ListsPage'));
 const ListDetailPage = lazy(() => import('./pages/ListDetailPage'));
 const StatsPage = lazy(() => import('./pages/StatsPage'));
 const ProblemDetailPage = lazy(() => import('./pages/ProblemDetailPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 const { Content } = Layout;
 
@@ -20,12 +21,11 @@ const { Content } = Layout;
 export default function App() {
   const { pathname } = useLocation();
 
-  // 浏览器标签页标题随页面切换
+  // 浏览器标签页标题随页面切换；详情页与 404 由页面自身设置
   useEffect(() => {
-    // 详情页标题包含动态题名 / 题单名，由页面自身设置
     if (pathname.startsWith('/problem/') || pathname.startsWith('/lists/')) return;
     const item = NAV_ITEMS.find((n) => n.key === pathname);
-    document.title = item ? `${item.title} · AlgoDaily` : 'AlgoDaily';
+    if (item) document.title = `${item.title} · AlgoDaily`;
   }, [pathname]);
 
   return (
@@ -47,7 +47,7 @@ export default function App() {
               <Route path="/lists/:id" element={<ListDetailPage />} />
               <Route path="/stats" element={<StatsPage />} />
               <Route path="/problem/:id" element={<ProblemDetailPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </div>
