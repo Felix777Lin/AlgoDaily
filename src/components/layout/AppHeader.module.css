@@ -97,18 +97,17 @@
   height: 36px;
   padding: 0;
   border-radius: 10px;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
   cursor: pointer;
   font-size: 20px;
   color: var(--color-text-secondary);
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.2s ease;
 }
 
+/* hover 只改变图标颜色，不加背景与边框 */
 .iconButton:hover {
   color: var(--color-primary);
-  background: var(--color-primary-bg);
-  border-color: var(--color-primary-border);
 }
 
 /* 移动端导航抽屉：窄屏下替代横向菜单 */
