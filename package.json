@@ -19,7 +19,7 @@
     "react-activity-calendar": "^3.2.1",
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
-    "react-router-dom": "^7.9.0",
+    "react-router-dom": "^7.18.7",
     "rehype-highlight": "^7.0.2",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
@@ -29,6 +29,6 @@
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
     "typescript": "~5.8.3",
-    "vite": "^6.3.5"
+    "vite": "^6.4.6"
   }
 }
