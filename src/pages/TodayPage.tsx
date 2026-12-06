@@ -7,7 +7,6 @@ import RecordCard from '../components/RecordCard';
 import Panel from '../components/common/Panel';
 import type { Category, SolveRecord } from '../data/types';
 import { RECORDS } from '../data/records';
-import { DATA_REPO_URL } from '../config/navigation';
 import { addDays, dayLabel, parseDate, todayKey, WEEKDAYS } from '../utils/daily';
 import styles from './TodayPage.module.css';
 
@@ -131,16 +130,7 @@ export default function TodayPage() {
       <header className={styles.hero}>
         <h1 className={styles.heroTitle}>AlgoDaily 的每日算法题</h1>
         <p className={styles.heroDesc}>
-          完整题面 · 思路 · 题解，直接在网页上阅读。每天记录算法练习，数据自动同步自{' '}
-          <a
-            className={styles.headerLink}
-            href={DATA_REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub 数据仓库
-          </a>
-          。
+          完整题面 · 思路 · 题解，直接在网页上阅读。数据每天 00:00（北京时间）更新一次，非实时。
         </p>
         <div className={`${styles.headerStats} ${styles.heroMeta}`}>
           已记录 {recordedDays} 天

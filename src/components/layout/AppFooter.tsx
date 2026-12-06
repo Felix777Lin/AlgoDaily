@@ -34,7 +34,7 @@ export default function AppFooter() {
 
         <div className={styles.meta}>
           <span>© {year} Felix777Lin. All rights reserved.</span>
-          {latestDate && <span>数据更新于 {latestDate}</span>}
+          {latestDate && <span>数据更新于 {latestDate} · 每天 00:00 更新（非实时）</span>}
         </div>
 
         <p className={styles.notice}>
