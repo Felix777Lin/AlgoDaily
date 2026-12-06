@@ -50,3 +50,8 @@ export const DATA_REPO_URL =
 export function problemPath(id: string): string {
   return `/problem/${encodeURIComponent(id)}`;
 }
+
+/** 单个题单文档地址（题单 id 即数据源仓库的专题文件夹名） */
+export function listPath(id: string): string {
+  return `/lists/${encodeURIComponent(id)}`;
+}

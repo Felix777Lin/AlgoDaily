@@ -1,12 +1,15 @@
 import { Empty } from 'antd';
-import LazyMarkdown from '../components/LazyMarkdown';
+import { RightOutlined, UnorderedListOutlined } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
 import PageHeader from '../components/common/PageHeader';
-import Panel from '../components/common/Panel';
 import { PROBLEM_LISTS } from '../data/generated/problem-lists';
+import { listPath } from '../config/navigation';
 import styles from './ListsPage.module.css';
 
-/** 题单：按专题整理，正文来自数据源仓库 题单/ 目录的 Markdown */
+/** 题单列表：每个题单是一篇独立文档，点击进入 /lists/:id */
 export default function ListsPage() {
+  const navigate = useNavigate();
+
   return (
     <div>
       <PageHeader
@@ -24,11 +27,31 @@ export default function ListsPage() {
           description="还没有题单，向数据仓库推送 题单 目录后这里会自动出现"
         />
       ) : (
-        PROBLEM_LISTS.map((list) => (
-          <Panel key={list.id} title={list.title} className={styles.panel}>
-            <LazyMarkdown content={list.content} />
-          </Panel>
-        ))
+        <div className={styles.grid}>
+          {PROBLEM_LISTS.map((list) => {
+            // 粗略统计题数：文档里指向题目的 Markdown 链接数
+            const count = (list.content.match(/\]\(https?:\/\//g) ?? []).length;
+            return (
+              <button
+                key={list.id}
+                type="button"
+                className={styles.card}
+                onClick={() => navigate(listPath(list.id))}
+              >
+                <span className={styles.cardIcon}>
+                  <UnorderedListOutlined />
+                </span>
+                <span className={styles.cardBody}>
+                  <span className={styles.cardTitle}>{list.title}</span>
+                  <span className={styles.cardMeta}>
+                    {count > 0 ? `${count} 道题` : '专题文档'}
+                  </span>
+                </span>
+                <RightOutlined className={styles.cardArrow} />
+              </button>
+            );
+          })}
+        </div>
       )}
     </div>
   );

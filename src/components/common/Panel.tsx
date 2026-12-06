@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import styles from './Panel.module.css';
 
 interface Props {
-  /** 面板标题 */
-  title: ReactNode;
+  /** 面板标题（可省略：内容自带标题时避免重复） */
+  title?: ReactNode;
   /** 锚点 id，便于页面内跳转 */
   id?: string;
   /** 面板间距等布局微调，通过页面样式类传入 */
@@ -18,7 +18,7 @@ interface Props {
 export default function Panel({ title, id, className, children }: Props) {
   return (
     <section id={id} className={className ? `${styles.panel} ${className}` : styles.panel}>
-      <h3 className={styles.title}>{title}</h3>
+      {title && <h3 className={styles.title}>{title}</h3>}
       {children}
     </section>
   );

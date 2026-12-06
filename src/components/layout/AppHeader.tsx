@@ -44,7 +44,11 @@ export default function AppHeader() {
   const themeLabel = mode === 'dark' ? '切换到浅色主题' : '切换到暗色主题';
   const [searchOpen, setSearchOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
-  const selectedKey = pathname.startsWith('/problem/') ? '/archive' : pathname;
+  const selectedKey = pathname.startsWith('/problem/')
+    ? '/archive'
+    : pathname.startsWith('/lists/')
+      ? '/lists'
+      : pathname;
 
   // 统一处理菜单点击：外链新标签打开，站内跳路由；同时收起移动端抽屉
   const goNav = (item: NavItem) => {

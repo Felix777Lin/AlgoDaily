@@ -10,6 +10,7 @@ import styles from './App.module.css';
 const TodayPage = lazy(() => import('./pages/TodayPage'));
 const ArchivePage = lazy(() => import('./pages/ArchivePage'));
 const ListsPage = lazy(() => import('./pages/ListsPage'));
+const ListDetailPage = lazy(() => import('./pages/ListDetailPage'));
 const StatsPage = lazy(() => import('./pages/StatsPage'));
 const ProblemDetailPage = lazy(() => import('./pages/ProblemDetailPage'));
 
@@ -21,8 +22,8 @@ export default function App() {
 
   // 浏览器标签页标题随页面切换
   useEffect(() => {
-    // 详情页标题包含动态题名，由页面自身设置
-    if (pathname.startsWith('/problem/')) return;
+    // 详情页标题包含动态题名 / 题单名，由页面自身设置
+    if (pathname.startsWith('/problem/') || pathname.startsWith('/lists/')) return;
     const item = NAV_ITEMS.find((n) => n.key === pathname);
     document.title = item ? `${item.title} · AlgoDaily` : 'AlgoDaily';
   }, [pathname]);
@@ -43,6 +44,7 @@ export default function App() {
               <Route path="/" element={<TodayPage />} />
               <Route path="/archive" element={<ArchivePage />} />
               <Route path="/lists" element={<ListsPage />} />
+              <Route path="/lists/:id" element={<ListDetailPage />} />
               <Route path="/stats" element={<StatsPage />} />
               <Route path="/problem/:id" element={<ProblemDetailPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
