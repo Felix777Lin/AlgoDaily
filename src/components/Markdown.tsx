@@ -10,8 +10,8 @@ import java from 'highlight.js/lib/languages/java';
 import javascript from 'highlight.js/lib/languages/javascript';
 import bash from 'highlight.js/lib/languages/bash';
 import 'katex/dist/katex.min.css';
-// 浅色站点统一使用 GitHub 官方浅色代码高亮主题（主流、对比度足够）
-import 'highlight.js/styles/github.css';
+// 代码高亮配色不引入 highlight.js 自带主题：
+// 由 Markdown.module.css 引用全局变量实现，浅色为 GitHub Light、暗色为 GitHub Dark
 import styles from './Markdown.module.css';
 
 interface Props {

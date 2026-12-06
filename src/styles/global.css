@@ -30,6 +30,18 @@
   --color-tone-purple: #722ed1;
   --color-tone-orange: #fa8c16;
   --color-tone-red: #f5222d;
+  /* 代码高亮：GitHub Light（与暗色的 GitHub Dark 成对） */
+  --color-code-bg: #f6f8fa;
+  --color-code-text: #24292e;
+  --color-code-keyword: #d73a49;
+  --color-code-title: #6f42c1;
+  --color-code-constant: #005cc5;
+  --color-code-string: #032f62;
+  --color-code-builtin: #e36209;
+  --color-code-comment: #6a737d;
+  --color-code-tag: #22863a;
+  --color-code-section: #005cc5;
+  --color-code-bullet: #735c0f;
   /* 布局：主内容宽度 + 左右留白；头/尾容器宽度 = 主内容宽度 + 2 倍留白 */
   --layout-width: 1120px;
   --layout-gutter: 16px;
@@ -68,6 +80,18 @@ html[data-theme='dark'] {
   --color-tone-purple: #854eca;
   --color-tone-orange: #e89a3c;
   --color-tone-red: #e84749;
+  /* 代码高亮：GitHub Dark（深蓝黑底 + 高亮文字，避免深色下代码不可读） */
+  --color-code-bg: #0d1117;
+  --color-code-text: #c9d1d9;
+  --color-code-keyword: #ff7b72;
+  --color-code-title: #d2a8ff;
+  --color-code-constant: #79c0ff;
+  --color-code-string: #a5d6ff;
+  --color-code-builtin: #ffa657;
+  --color-code-comment: #8b949e;
+  --color-code-tag: #7ee787;
+  --color-code-section: #1f6feb;
+  --color-code-bullet: #f2cc60;
   --color-border-strong: #3a3a3a;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-header: 0 1px 3px rgba(0, 0, 0, 0.5);

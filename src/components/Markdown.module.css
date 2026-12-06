@@ -39,7 +39,7 @@
 .note pre {
   margin: 12px 0;
   padding: 14px 16px;
-  background: var(--color-fill-quaternary);
+  background: var(--color-code-bg);
   border: 1px solid var(--color-border);
   border-radius: 10px;
   overflow-x: auto;
@@ -58,6 +58,90 @@
 .note pre code {
   padding: 0;
   background: transparent;
+}
+
+/* ===== 代码高亮（rehype-highlight 输出的 hljs token） =====
+   配色变量见 global.css：浅色取 GitHub Light，暗色取 GitHub Dark */
+.note :global(.hljs) {
+  color: var(--color-code-text);
+  background: transparent;
+}
+
+.note :global(.hljs-doctag),
+.note :global(.hljs-keyword),
+.note :global(.hljs-meta) :global(.hljs-keyword),
+.note :global(.hljs-template-tag),
+.note :global(.hljs-template-variable),
+.note :global(.hljs-type),
+.note :global(.hljs-variable.language_) {
+  color: var(--color-code-keyword);
+}
+
+.note :global(.hljs-title),
+.note :global(.hljs-title.class_),
+.note :global(.hljs-title.class_.inherited__),
+.note :global(.hljs-title.function_) {
+  color: var(--color-code-title);
+}
+
+.note :global(.hljs-attr),
+.note :global(.hljs-attribute),
+.note :global(.hljs-literal),
+.note :global(.hljs-meta),
+.note :global(.hljs-number),
+.note :global(.hljs-operator),
+.note :global(.hljs-variable),
+.note :global(.hljs-selector-attr),
+.note :global(.hljs-selector-class),
+.note :global(.hljs-selector-id) {
+  color: var(--color-code-constant);
+}
+
+.note :global(.hljs-regexp),
+.note :global(.hljs-string),
+.note :global(.hljs-meta) :global(.hljs-string) {
+  color: var(--color-code-string);
+}
+
+.note :global(.hljs-built_in),
+.note :global(.hljs-symbol) {
+  color: var(--color-code-builtin);
+}
+
+.note :global(.hljs-comment),
+.note :global(.hljs-code),
+.note :global(.hljs-formula) {
+  color: var(--color-code-comment);
+}
+
+.note :global(.hljs-name),
+.note :global(.hljs-quote),
+.note :global(.hljs-selector-tag),
+.note :global(.hljs-selector-pseudo) {
+  color: var(--color-code-tag);
+}
+
+.note :global(.hljs-subst) {
+  color: var(--color-code-text);
+}
+
+.note :global(.hljs-section) {
+  color: var(--color-code-section);
+  font-weight: bold;
+}
+
+.note :global(.hljs-bullet) {
+  color: var(--color-code-bullet);
+}
+
+.note :global(.hljs-emphasis) {
+  color: var(--color-code-text);
+  font-style: italic;
+}
+
+.note :global(.hljs-strong) {
+  color: var(--color-code-text);
+  font-weight: bold;
 }
 
 .note :global(.katex-display) {
