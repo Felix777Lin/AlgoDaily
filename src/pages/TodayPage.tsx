@@ -144,7 +144,7 @@ export default function TodayPage() {
       <Panel
         title={
           <span className={styles.panelTitle}>
-            算法标签
+            按算法标签筛选
             {tagStats.total > 0 && (
               <span className={styles.panelBadge}>共 {tagStats.total} 个</span>
             )}
@@ -153,9 +153,12 @@ export default function TodayPage() {
         className={styles.tagPanel}
       >
         {shownTags.length === 0 ? (
-          <p className={styles.tagEmpty}>题解里写上 tags 或算法标签后，这里会自动汇总。</p>
+          <p className={styles.tagEmpty}>
+            题解里写上 tags 或算法标签后，这里会自动汇总，点击标签即可筛选相关题目。
+          </p>
         ) : (
           <>
+            <p className={styles.tagIntro}>想找某类算法？点击下方标签，即可筛选对应题目。</p>
             <div className={styles.tagCloud}>
               {shownTags.map(({ name, count }) => (
                 <button
@@ -170,7 +173,7 @@ export default function TodayPage() {
               ))}
             </div>
             <p className={styles.tagHint}>
-              累计 {tagStats.usage} 次 · 点击标签查看相关题目
+              累计 {tagStats.usage} 次
               {hiddenTagCount > 0 && ` · 还有 ${hiddenTagCount} 个标签可在归档中筛选`}
             </p>
           </>
