@@ -4,20 +4,27 @@ updates:
   # 依赖更新：每周一检查，minor/patch 合并成一个 PR，减少打扰
   - package-ecosystem: npm
     directory: /
+    # 统一先提到 dev，验证后再随版本合并到 main
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
     ignore:
-      # antd 大版本升级涉及主题与组件行为，改为手动处理
+      # 大版本升级涉及构建/主题行为，改为手动处理
       - dependency-name: antd
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitejs/plugin-react'
         update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types: [minor, patch]
 
-  # GitHub Actions 版本更新：每月检查
+  # GitHub Actions 版本更新：每月检查，同样先提到 dev
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule:
       interval: monthly
