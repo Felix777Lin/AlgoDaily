@@ -1,7 +1,7 @@
 .header {
   height: 64px;
   /* 半透明 + 模糊：滚动时内容从导航下方穿过，边界更轻 */
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--color-header-bg);
   backdrop-filter: saturate(180%) blur(12px);
   -webkit-backdrop-filter: saturate(180%) blur(12px);
   border-bottom: 1px solid var(--color-border-strong);
@@ -87,21 +87,25 @@
   pointer-events: none;
 }
 
-.githubLink {
+/* 导航右侧图标按钮（主题切换 / GitHub）：同一尺寸与交互 */
+.iconButton {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 36px;
   height: 36px;
+  padding: 0;
   border-radius: 10px;
   border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
   font-size: 20px;
   color: var(--color-text-secondary);
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.githubLink:hover {
+.iconButton:hover {
   color: var(--color-primary);
   background: var(--color-primary-bg);
   border-color: var(--color-primary-border);

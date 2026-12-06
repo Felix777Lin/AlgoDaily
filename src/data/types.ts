@@ -49,15 +49,15 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 
 export type DifficultyTone = 'gray' | 'green' | 'gold' | 'blue' | 'purple' | 'orange' | 'red';
 
-/** 难度展示色：数值评分按分段取色，命名难度回退到三档语义色 */
+/** 难度展示色：数值评分按分段取色，命名难度回退到三档语义色；色值定义见 global.css，随主题切换 */
 export const DIFFICULTY_TONE_COLORS: Record<DifficultyTone, string> = {
-  gray: '#8c8c8c',
-  green: '#52c41a',
-  gold: '#faad14',
-  blue: '#1677ff',
-  purple: '#722ed1',
-  orange: '#fa8c16',
-  red: '#f5222d',
+  gray: 'var(--color-tone-gray)',
+  green: 'var(--color-tone-green)',
+  gold: 'var(--color-tone-gold)',
+  blue: 'var(--color-tone-blue)',
+  purple: 'var(--color-tone-purple)',
+  orange: 'var(--color-tone-orange)',
+  red: 'var(--color-tone-red)',
 };
 
 export function difficultyTone(

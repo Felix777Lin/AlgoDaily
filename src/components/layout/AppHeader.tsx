@@ -1,8 +1,9 @@
 import { Menu } from 'antd';
 import type { MenuProps } from 'antd';
-import { GithubOutlined } from '@ant-design/icons';
+import { GithubOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS, REPO_URL } from '../../config/navigation';
+import { useThemeMode } from '../../hooks/theme';
 import styles from './AppHeader.module.css';
 
 /** NavItem 含标签页标题等菜单外字段，按 antd 契约映射出菜单项 */
@@ -24,12 +25,14 @@ const menuItems = NAV_ITEMS.map(
 );
 
 /**
- * 顶部导航栏（布局组件）：品牌区（点击回首页）+ 主导航菜单 + GitHub 仓库入口。
+ * 顶部导航栏（布局组件）：品牌区（点击回首页）+ 主导航菜单 + 主题切换 + GitHub 仓库入口。
  * 自行感知路由：选中项跟随当前路径，点击菜单项完成跳转。
  */
 export default function AppHeader() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { mode, toggle } = useThemeMode();
+  const themeLabel = mode === 'dark' ? '切换到浅色主题' : '切换到暗色主题';
 
   return (
     <header className={styles.header}>
@@ -55,8 +58,17 @@ export default function AppHeader() {
             className={styles.menu}
             disabledOverflow
           />
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={toggle}
+            title={themeLabel}
+            aria-label={themeLabel}
+          >
+            {mode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
+          </button>
           <a
-            className={styles.githubLink}
+            className={styles.iconButton}
             href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"

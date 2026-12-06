@@ -1,12 +1,13 @@
 /* ============================================================
-   颜色方案（单一事实源：antd v5 默认浅色 token）
+   颜色方案（单一事实源：antd v5 token）
    - 所有 CSS Modules 一律引用下方变量，禁止硬编码色值
    - 变量命名对齐 antd token 语义，注释即映射表
-   - 将来做暗色切换：只需在 html[data-theme='dark'] 块里覆写
-     本组变量（值取 antd darkAlgorithm 对应 token）+ 切换
-     ConfigProvider theme.algorithm，CSS 零改动
+   - 暗色主题：html[data-theme='dark'] 覆写本组变量
+     （值对齐 antd darkAlgorithm 的 token），CSS Modules 零改动；
+     组件层切换见 hooks/theme.tsx 与 main.tsx
    ============================================================ */
 :root {
+  color-scheme: light;
   --color-primary: #1677ff;             /* colorPrimary */
   --color-primary-bg: #e6f4ff;          /* colorPrimaryBg（主色浅底） */
   --color-primary-bg-hover: #bae0ff;    /* colorPrimaryBgHover（主色浅底悬停） */
@@ -20,6 +21,15 @@
   --color-border: #f0f0f0;              /* colorBorderSecondary（卡片描边/分隔线） */
   --color-fill-tertiary: rgba(0, 0, 0, 0.06);   /* colorFillTertiary（标签底/引用底） */
   --color-fill-quaternary: rgba(0, 0, 0, 0.04); /* colorFillQuaternary（轨道/代码底） */
+  --color-header-bg: rgba(255, 255, 255, 0.88); /* 导航栏半透明底色 */
+  /* 难度标签语义色（antd 浅色色板 colorX-6） */
+  --color-tone-gray: #8c8c8c;
+  --color-tone-green: #52c41a;
+  --color-tone-gold: #faad14;
+  --color-tone-blue: #1677ff;
+  --color-tone-purple: #722ed1;
+  --color-tone-orange: #fa8c16;
+  --color-tone-red: #f5222d;
   /* 布局：主内容宽度 + 左右留白；头/尾容器宽度 = 主内容宽度 + 2 倍留白 */
   --layout-width: 1120px;
   --layout-gutter: 16px;
@@ -31,6 +41,36 @@
   /* 代码字体：优先目前主流的等宽字体，逐级回退到系统默认 */
   --font-mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular,
     Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+/* 暗色主题：值取自 antd darkAlgorithm（bgBase #000 / textBase #fff） */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #1668dc;             /* 暗色 blue-6 */
+  --color-primary-bg: #15325b;          /* 暗色 colorPrimaryBg（blue-3） */
+  --color-primary-bg-hover: #15417e;    /* 暗色 colorPrimaryBgHover（blue-4） */
+  --color-primary-border: #15325b;      /* 暗色 colorPrimaryBorder */
+  --color-bg-layout: #000000;           /* colorBgLayout */
+  --color-bg-container: #141414;        /* colorBgContainer */
+  --color-text: rgba(255, 255, 255, 0.85);
+  --color-text-secondary: rgba(255, 255, 255, 0.65);
+  --color-text-tertiary: rgba(255, 255, 255, 0.45);
+  --color-text-quaternary: rgba(255, 255, 255, 0.25);
+  --color-border: #303030;              /* colorBorderSecondary */
+  --color-fill-tertiary: rgba(255, 255, 255, 0.08);
+  --color-fill-quaternary: rgba(255, 255, 255, 0.04);
+  --color-header-bg: rgba(20, 20, 20, 0.85);
+  /* 暗色语义色用更亮的色板档位，保证在深底上的可读性 */
+  --color-tone-gray: #9f9f9f;
+  --color-tone-green: #6abe39;
+  --color-tone-gold: #e8b339;
+  --color-tone-blue: #3c89e8;
+  --color-tone-purple: #854eca;
+  --color-tone-orange: #e89a3c;
+  --color-tone-red: #e84749;
+  --color-border-strong: #3a3a3a;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-header: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 * {

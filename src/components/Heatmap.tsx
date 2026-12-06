@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ActivityCalendar, type Activity } from 'react-activity-calendar';
 import 'react-activity-calendar/tooltips.css';
 import { formatDate, MONTH_NAMES, WEEKDAYS } from '../utils/daily';
+import { useThemeMode } from '../hooks/theme';
 import styles from './Heatmap.module.css';
 
 interface Props {
@@ -14,9 +15,10 @@ interface Props {
   year?: number;
 }
 
-/** 色阶取 antd blue 色板（blue-2/3/5/6），与全局主色一致；0 档为 GitHub 空格色 */
+/** 色阶：浅色取 antd blue 色板，暗色取对应暗色板；0 档为 GitHub 空格色 */
 const THEME = {
   light: ['#ebedf0', '#bae0ff', '#91caff', '#4096ff', '#1677ff'],
+  dark: ['#161b22', '#15325b', '#15417e', '#1668dc', '#3c89e8'],
 };
 
 /** 次数 → 档位（0=无记录；1/2-3/4-6/7+ 四档递进） */
@@ -35,6 +37,7 @@ function levelOf(count: number): 0 | 1 | 2 | 3 | 4 {
  * 今天之后的未来日期为 0 档灰格；年初/年末不足一周的留白由库按周列自动处理。
  */
 export default function Heatmap({ counts, year = new Date().getFullYear() }: Props) {
+  const { mode } = useThemeMode();
   const data = useMemo<Activity[]>(() => {
     const list: Activity[] = [];
     const cursor = new Date(year, 0, 1);
@@ -51,7 +54,7 @@ export default function Heatmap({ counts, year = new Date().getFullYear() }: Pro
   return (
     <ActivityCalendar
       data={data}
-      colorScheme="light"
+      colorScheme={mode}
       theme={THEME}
       weekStart={1}
       blockSize={12}
