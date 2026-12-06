@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -46,7 +47,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ThemeContextValue>(
     () => ({
       mode,
-      toggle: () => setMode((prev) => (prev === 'dark' ? 'light' : 'dark')),
+      toggle: () => {
+        const next = mode === 'dark' ? 'light' : 'dark';
+        const doc = document as Document & {
+          startViewTransition?: (callback: () => void) => void;
+        };
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // 不支持 View Transitions 或用户偏好减少动画时，直接切换
+        if (reduceMotion || !doc.startViewTransition) {
+          setMode(next);
+          return;
+        }
+        // 用快照过渡：新主题从左上角圆形展开（动画定义在 global.css）
+        doc.startViewTransition(() => {
+          flushSync(() => setMode(next));
+        });
+      },
     }),
     [mode],
   );
