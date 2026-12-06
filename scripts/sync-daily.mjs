@@ -24,7 +24,6 @@ const CACHE = path.join(ROOT, '.contest-cache');
 const OUT_DATA = path.join(ROOT, 'src', 'data', 'generated', 'daily-records.ts');
 const OUT_LISTS = path.join(ROOT, 'src', 'data', 'generated', 'problem-lists.ts');
 const NOTES_DIR = path.join(ROOT, 'src', 'data', 'generated', 'notes');
-const META_FILE = path.join(ROOT, 'scripts', 'daily-meta.json');
 // 网络不可用时可用 --offline 直接读取已有缓存
 const OFFLINE = process.argv.includes('--offline') || process.env.CONTEST_OFFLINE === '1';
 
@@ -81,13 +80,14 @@ function parseTags(value) {
 }
 
 /**
- * 拆出题解中的元数据，正文写入 note，difficulty / tags 单独返回。
+ * 拆出题解中的元数据，正文写入 note，difficulty / tags / category 单独返回。
  * 支持两种写法（元数据不会渲染进正文）：
  *   1. 顶部 frontmatter：--- ... ---
  *   2. 任意位置的 meta 代码块（通常放题解开头）：
  *      ```meta
  *      difficulty: 中等
  *      tags: 模拟, 贪心
+ *      category: dp
  *      ```
  */
 function parseSolution(raw) {
@@ -111,6 +111,7 @@ function parseSolution(raw) {
     note: body.trim(),
     ...parseDifficulty(meta.difficulty ?? meta['难度']),
     tags: parseTags(meta.tags ?? meta['标签'] ?? meta['算法']),
+    category: String(meta.category ?? meta['分类'] ?? '').trim().toLowerCase(),
   };
 }
 
@@ -152,18 +153,6 @@ function splitListTitle(markdown, fallback) {
   const title = lines[index].replace(/^#\s+/, '').trim();
   lines.splice(index, 1);
   return { title: title || fallback, content: lines.join('\n').trim() };
-}
-
-/** 读取人工维护的分类映射（键为不含 .cpp 的文件名）；缺失或非法时用默认值 */
-function loadMeta() {
-  if (!fs.existsSync(META_FILE)) return {};
-  try {
-    const raw = JSON.parse(fs.readFileSync(META_FILE, 'utf8'));
-    return raw && typeof raw === 'object' ? raw : {};
-  } catch (error) {
-    console.warn(`[sync] daily-meta.json 解析失败，忽略映射：${error.message}`);
-    return {};
-  }
 }
 
 function git(args, cwd = CACHE) {
@@ -261,7 +250,6 @@ function main() {
     }
   }
 
-  const meta = loadMeta();
   const records = [];
   // 题解按月份拆分：YYYY-MM → { recordId: note }
   const notesByMonth = new Map();
@@ -320,16 +308,15 @@ function main() {
       (cppCountByDir.get(dir) === 1 ? dailyNoteByDir.get(dir) : undefined);
     const parsed = noteRel
       ? parseSolution(readText(noteRel))
-      : { note: '', difficulty: undefined, difficultyLabel: undefined, tags: [] };
+      : { note: '', difficulty: undefined, difficultyLabel: undefined, tags: [], category: '' };
     const { difficulty, difficultyLabel, tags } = parsed;
     const title = parsed.note ? extractProblemName(parsed.note, base) : base;
     const note = parsed.note ? stripLeadingHeading(parsed.note) : '';
 
-    const override = meta[base] ?? {};
-    if (override.category && !CATEGORIES.has(override.category)) {
-      console.warn(`[sync] daily-meta.json 中 ${base} 的 category 非法：${override.category}`);
+    if (parsed.category && !CATEGORIES.has(parsed.category)) {
+      console.warn(`[sync] ${base} 的 category 非法：${parsed.category}`);
     }
-    const category = CATEGORIES.has(override.category) ? override.category : 'other';
+    const category = CATEGORIES.has(parsed.category) ? parsed.category : 'other';
 
     const month = date.slice(0, 7);
     if (note) {
