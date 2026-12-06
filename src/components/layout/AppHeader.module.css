@@ -71,6 +71,12 @@
   bottom: 8px;
 }
 
+.externalArrow {
+  margin-left: 3px;
+  font-size: 11px;
+  opacity: 0.5;
+}
+
 .githubLink {
   flex: none;
   display: inline-flex;

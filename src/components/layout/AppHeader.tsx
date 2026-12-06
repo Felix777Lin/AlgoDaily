@@ -10,7 +10,14 @@ const menuItems = NAV_ITEMS.map(
   (n): NonNullable<MenuProps['items']>[number] => ({
     key: n.key,
     icon: n.icon,
-    label: n.label,
+    label: n.href ? (
+      <span>
+        {n.label}
+        <span className={styles.externalArrow}>↗</span>
+      </span>
+    ) : (
+      n.label
+    ),
   }),
 );
 
@@ -35,7 +42,14 @@ export default function AppHeader() {
             mode="horizontal"
             selectedKeys={[pathname.startsWith('/problem/') ? '/archive' : pathname]}
             items={menuItems}
-            onClick={({ key }) => navigate(key)}
+            onClick={({ key }) => {
+              const item = NAV_ITEMS.find((n) => n.key === key);
+              if (item?.href) {
+                window.open(item.href, '_blank', 'noopener,noreferrer');
+                return;
+              }
+              navigate(key);
+            }}
             className={styles.menu}
             disabledOverflow
           />
