@@ -64,13 +64,8 @@ Daily_Problems/
 - 其他文件名 → 来源「其他」
 
 ```bash
-# 已推送到 GitHub 后
+# 从 GitHub 拉取最新数据并生成前端数据文件
 pnpm sync:daily
-
-# 只改了本地、还没 push 时，先指定本地数据源仓库，再读取工作区
-# PowerShell: $env:CONTEST_LOCAL='<本地数据源仓库>'
-# macOS/Linux: export CONTEST_LOCAL=/path/to/repo
-pnpm sync:daily --local
 ```
 
 生成 `src/data/generated/daily-records.ts`（记录元数据）、`src/data/generated/notes/YYYY-MM.ts`（按月拆分的题解，打开题解时才加载）与 `src/data/generated/problem-lists.ts`（`题单/` 目录下的专题题单）。
@@ -123,14 +118,14 @@ tags: 模拟, 贪心
 - 标题优先从题解首行提取（如 `## Codeforces-469A-I Wanna Be the Guy` → `I Wanna Be the Guy`），没有题解时使用文件名；首行标题会从正文中移除，避免重复
 - 题解优先读取同名 `.md`；同目录多道题时不会复用 `Solution.md`，避免笔记串题
 - 空文件会被跳过
-- 缓存目录 `.contest-cache/` 已 gitignore；未推送时先设置 `CONTEST_LOCAL`，再用 `pnpm sync:daily --local` 读取本机仓库，网络不通时也会回退到该路径
+- 缓存目录 `.contest-cache/` 已 gitignore；同步始终从 GitHub 远程仓库拉取最新数据
 - 仓库更新后重新执行 `pnpm sync:daily` 并提交生成结果；`pnpm dev` / `pnpm build` 不会自动联网同步
 
 ## 自动同步（GitHub Actions）
 
 仓库内置 `.github/workflows/sync-daily.yml`：
 
-- 每天 06:30（Asia/Shanghai）和手动触发时执行 `pnpm sync:daily`
+- 每天 12:00（Asia/Shanghai）和手动触发时执行 `pnpm sync:daily`
 - 只有 `src/data/generated` 有变化时才提交并 push，Cloudflare Pages 随后自动构建
 - 默认数据源仓库需可公开访问；如果改成私有仓库，需要自行配置访问 token 或修改工作流
 - 工作流需要 `contents: write` 权限；仓库开启分支保护时，需要允许 GitHub Actions 推送

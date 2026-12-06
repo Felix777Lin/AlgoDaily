@@ -9,7 +9,7 @@
  *   5. 读取 题单/<专题>/*.md，生成 src/data/generated/problem-lists.ts（题单）
  *
  * 日期直接取日期文件夹名（如 20261204 → 2026-12-04），不再依赖提交时间。
- * 未推送时先设置 CONTEST_LOCAL，再用 --local 直接读取本机比赛仓库工作区。
+ * 始终从 GitHub 远程仓库同步，不读取本地数据源。
  */
 
 import { execFileSync } from 'node:child_process';
@@ -27,13 +27,6 @@ const NOTES_DIR = path.join(ROOT, 'src', 'data', 'generated', 'notes');
 const META_FILE = path.join(ROOT, 'scripts', 'daily-meta.json');
 // 网络不可用时可用 --offline 直接读取已有缓存
 const OFFLINE = process.argv.includes('--offline') || process.env.CONTEST_OFFLINE === '1';
-// 未推送到 GitHub 时可用 --local 直接读取本机仓库工作区（路径由 CONTEST_LOCAL 提供）
-const LOCAL = process.argv.includes('--local');
-const LOCAL_REPO = process.env.CONTEST_LOCAL ? path.resolve(process.env.CONTEST_LOCAL) : '';
-if (LOCAL && !LOCAL_REPO) {
-  throw new Error('使用 --local 时需要设置 CONTEST_LOCAL 指向本地数据源仓库');
-}
-const SOURCE = LOCAL ? LOCAL_REPO : CACHE;
 
 const CATEGORIES = new Set(['sorting', 'searching', 'dp', 'graph', 'tree', 'other']);
 /** 题解 frontmatter 中的 difficulty 写法 → 站点难度值 */
@@ -198,22 +191,11 @@ function cloneWithRetry(url) {
 }
 
 function ensureRepo() {
-  if (LOCAL) {
-    if (!fs.existsSync(LOCAL_REPO)) throw new Error(`本地仓库不存在：${LOCAL_REPO}`);
-    console.log(`[sync] --local：直接读取本地仓库 ${LOCAL_REPO}`);
-    return;
-  }
   if (!fs.existsSync(path.join(CACHE, '.git'))) {
     fs.rmSync(CACHE, { recursive: true, force: true });
     console.log(`[sync] 克隆 ${REPO_URL} ...`);
     if (!cloneWithRetry(REPO_URL)) {
-      // 网络不可用时回退到 CONTEST_LOCAL 指定的本机仓库（仍是同一个 git 仓库与提交历史）
-      const local = process.env.CONTEST_LOCAL;
-      if (!local || !fs.existsSync(path.join(local, '.git'))) {
-        throw new Error('无法访问远程仓库，且没有可用的本地仓库副本；可设置 CONTEST_LOCAL 指向本地仓库');
-      }
-      console.warn(`[sync] 使用本地仓库副本：${local}`);
-      git(['clone', '--quiet', local, CACHE], ROOT);
+      throw new Error('无法访问数据源仓库，请检查网络后重试');
     }
   } else if (!OFFLINE) {
     console.log('[sync] 更新本地缓存 ...');
@@ -245,7 +227,7 @@ function walk(dir, base = '') {
 }
 
 function readText(rel) {
-  return fs.readFileSync(path.join(SOURCE, rel), 'utf8');
+  return fs.readFileSync(path.join(CACHE, rel), 'utf8');
 }
 
 function sanitizeId(value) {
@@ -259,8 +241,8 @@ function sanitizeId(value) {
 function main() {
   ensureRepo();
 
-  const allFiles = walk(SOURCE).filter((f) => !f.startsWith('.'));
-  const sizes = new Map(allFiles.map((f) => [f, fs.statSync(path.join(SOURCE, f)).size]));
+  const allFiles = walk(CACHE).filter((f) => !f.startsWith('.'));
+  const sizes = new Map(allFiles.map((f) => [f, fs.statSync(path.join(CACHE, f)).size]));
 
   // 题解笔记索引：优先与 .cpp 同名；同目录只有一题时兼容 YYYYMMDD_Solution.md / Solution.md
   const noteByBase = new Map();
