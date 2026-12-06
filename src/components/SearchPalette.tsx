@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Empty, Input, Modal } from 'antd';
 import type { InputRef } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import DifficultyTag from './common/DifficultyTag';
 import { RECORDS } from '../data/records';
@@ -93,16 +93,27 @@ export default function SearchPalette({ open, onClose }: Props) {
       width="min(560px, calc(100vw - 32px))"
       styles={{ body: { padding: 12 } }}
     >
-      <Input
-        ref={inputRef}
-        size="large"
-        allowClear
-        prefix={<SearchOutlined />}
-        placeholder="搜索题名 / 题号 / 来源 / 标签"
-        value={keyword}
-        onChange={(e) => setKeyword(e.target.value)}
-        onKeyDown={onKeyDown}
-      />
+      <div className={styles.searchRow}>
+        <Input
+          ref={inputRef}
+          size="large"
+          allowClear
+          prefix={<SearchOutlined />}
+          placeholder="搜索题名 / 题号 / 来源 / 标签"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        <button
+          type="button"
+          className={styles.closeButton}
+          onClick={onClose}
+          title="关闭"
+          aria-label="关闭搜索"
+        >
+          <CloseOutlined />
+        </button>
+      </div>
       <div className={styles.results}>
         {keyword.trim() === '' ? (
           <div className={styles.hint}>输入关键词开始搜索</div>

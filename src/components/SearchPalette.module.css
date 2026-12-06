@@ -1,3 +1,30 @@
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.closeButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-size: 16px;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.closeButton:hover {
+  color: var(--color-text);
+  background: var(--color-fill-tertiary);
+}
+
 .results {
   display: flex;
   flex-direction: column;
