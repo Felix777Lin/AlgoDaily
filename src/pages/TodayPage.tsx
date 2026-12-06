@@ -157,13 +157,11 @@ export default function TodayPage() {
         ) : (
           <>
             <div className={styles.tagCloud}>
-              {shownTags.map(({ name, count }, index) => (
+              {shownTags.map(({ name, count }) => (
                 <button
                   key={name}
                   type="button"
-                  className={`${styles.tagChip} ${
-                    index < 3 ? styles.tagHot : index < 9 ? styles.tagWarm : ''
-                  }`}
+                  className={styles.tagChip}
                   onClick={() => handleTagClick(name)}
                 >
                   {name}
@@ -192,7 +190,6 @@ export default function TodayPage() {
                   type="button"
                   className={[
                     styles.recentDay,
-                    date === today ? styles.recentDayToday : '',
                     count === 0 ? styles.recentDayEmpty : '',
                   ]
                     .filter(Boolean)
@@ -219,12 +216,10 @@ export default function TodayPage() {
           <div
             key={date}
             id={`day-${date}`}
-            className={`${styles.dayAnchor} ${
-              date === today ? `${styles.restDay} ${styles.restToday}` : styles.restDay
-            }`}
+            className={`${styles.dayAnchor} ${styles.restDay}`}
           >
             <div className={styles.dayHead}>
-              <span className={date === today ? styles.dayName : `${styles.dayName} ${styles.dayNamePast}`}>
+              <span className={styles.dayName}>
                 {dayLabel(date)}
               </span>
               <span className={styles.dayCount}>0 题</span>
@@ -235,12 +230,10 @@ export default function TodayPage() {
           <div
             key={date}
             id={`day-${date}`}
-            className={`${styles.dayAnchor} ${styles.dayGroup} ${
-              date === today ? styles.todayCard : ''
-            }`}
+            className={`${styles.dayAnchor} ${styles.dayGroup}`}
           >
             <div className={styles.dayHead}>
-              <span className={date === today ? styles.dayName : `${styles.dayName} ${styles.dayNamePast}`}>
+              <span className={styles.dayName}>
                 {dayLabel(date)}
               </span>
               <span className={styles.dayCount}>{list.length} 题</span>

@@ -21,7 +21,7 @@
   --color-fill-tertiary: rgba(0, 0, 0, 0.06);   /* colorFillTertiary（标签底/引用底） */
   --color-fill-quaternary: rgba(0, 0, 0, 0.04); /* colorFillQuaternary（轨道/代码底） */
   /* 布局：主内容宽度 + 左右留白；头/尾容器宽度 = 主内容宽度 + 2 倍留白 */
-  --layout-width: 960px;
+  --layout-width: 1120px;
   --layout-gutter: 16px;
   /* 卡片层级：靠描边和极轻的投影区分，而不是厚重阴影 */
   --color-border-strong: #e6e8ec;       /* 卡片描边（比分隔线略深） */

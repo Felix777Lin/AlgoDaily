@@ -91,20 +91,11 @@
   outline-offset: 2px;
 }
 
-.recentDayToday {
-  border-color: var(--color-primary-border);
-  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.06);
-}
-
 .recentDate {
   font-size: 13px;
   font-weight: 600;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
-}
-
-.recentDayToday .recentDate {
-  color: var(--color-primary);
 }
 
 .recentWeek {
@@ -198,36 +189,11 @@
   outline-offset: 2px;
 }
 
-/* 使用最多的前 3 个标签用主色浅底突出 */
-.tagHot {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-primary);
-  border-color: var(--color-primary-border);
-  background: var(--color-primary-bg);
-}
-
-.tagHot:hover {
-  background: var(--color-primary-bg-hover);
-}
-
-/* 次常用的标签略微放大 */
-.tagWarm {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--color-text);
-}
-
 .tagCount {
   font-size: 11px;
   font-weight: 500;
   color: var(--color-text-tertiary);
   font-variant-numeric: tabular-nums;
-}
-
-.tagHot .tagCount {
-  color: var(--color-primary);
-  opacity: 0.75;
 }
 
 .tagHint {
@@ -251,11 +217,6 @@
   padding: 12px 20px;
 }
 
-/* 今天即使没记录，也用主色描边保持定位 */
-.restToday {
-  border-color: var(--color-primary-border);
-}
-
 .restText {
   margin: 5px 0 0;
   font-size: 12.5px;
@@ -273,12 +234,6 @@
   overflow: hidden;
 }
 
-/* 今天：主色描边 + 极淡外圈，便于快速定位 */
-.todayCard {
-  border-color: var(--color-primary-border);
-  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.06), var(--shadow-card);
-}
-
 /* 组头：日期 + 题数 */
 .dayHead {
   display: flex;
@@ -294,17 +249,6 @@
   color: var(--color-text);
 }
 
-.todayCard .dayName,
-.restToday .dayName {
-  color: var(--color-primary);
-}
-
-/* 过往日期弱化一点，突出「今天」 */
-.dayNamePast {
-  color: var(--color-text-secondary);
-  font-weight: 500;
-}
-
 .dayCount {
   font-size: 12px;
   font-weight: 500;
@@ -313,12 +257,6 @@
   padding: 1px 9px;
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
-}
-
-.todayCard .dayCount,
-.restToday .dayCount {
-  color: var(--color-primary);
-  background: var(--color-primary-bg);
 }
 
 /* 组内记录列表：记录改为平铺行，避免卡片套卡片 */
