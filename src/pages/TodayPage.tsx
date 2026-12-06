@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Collapse, Spin } from 'antd';
+import { Spin } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import BeijingClock from '../components/BeijingClock';
 import RecordCard from '../components/RecordCard';
@@ -72,12 +72,8 @@ export default function TodayPage() {
     return () => io.disconnect();
   }, [hasMore]);
 
-  // 折叠状态：今天默认展开，其余默认折叠；用户点击可自由切换
-  const [activeKeys, setActiveKeys] = useState<string[]>([today]);
-
-  // 速览条点击：展开对应日期并平滑滚动到该日
+  // 速览条点击：平滑滚动到对应日期
   const scrollToDay = (date: string) => {
-    setActiveKeys((keys) => (keys.includes(date) ? keys : [...keys, date]));
     document.getElementById(`day-${date}`)?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
@@ -208,7 +204,7 @@ export default function TodayPage() {
                     {d.getMonth() + 1}/{d.getDate()}
                   </span>
                   <span className={styles.recentWeek}>
-                    {date === today ? '今天' : `周${WEEKDAYS[d.getDay()]}`}
+                    {`周${WEEKDAYS[d.getDay()]}`}
                   </span>
                   <span className={styles.recentCount}>{count} 题</span>
                 </button>
@@ -229,50 +225,37 @@ export default function TodayPage() {
           >
             <div className={styles.dayHead}>
               <span className={date === today ? styles.dayName : `${styles.dayName} ${styles.dayNamePast}`}>
-                {date === today ? '今天' : dayLabel(date)}
+                {dayLabel(date)}
               </span>
               <span className={styles.dayCount}>0 题</span>
             </div>
-            <p className={styles.restText}>
-              {date === today ? '啊哦，今天偷懒了！！！' : '啊哦，这一天偷懒了！！！'}
-            </p>
+            <p className={styles.restText}>啊哦，这一天偷懒了！！！</p>
           </div>
         ) : (
-          <div key={date} id={`day-${date}`} className={styles.dayAnchor}>
-            <Collapse
-              ghost
-              className={
-                date === today ? `${styles.dayCollapse} ${styles.todayCard}` : styles.dayCollapse
-              }
-            activeKey={activeKeys}
-            onChange={(keys) => setActiveKeys(Array.isArray(keys) ? keys : [keys])}
-            items={[
-              {
-                key: date,
-                label: (
-                  <span className={styles.dayHead}>
-                    <span className={date === today ? styles.dayName : `${styles.dayName} ${styles.dayNamePast}`}>
-                      {date === today ? '今天' : dayLabel(date)}
-                    </span>
-                    <span className={styles.dayCount}>{list.length} 题</span>
-                  </span>
-                ),
-                children: (
-                  <div className={styles.list}>
-                    {list.map((r) => (
-                      <RecordCard
-                        key={r.id}
-                        record={r}
-                        flat
-                        onCategoryClick={handleCategoryClick}
-                        onTagClick={handleTagClick}
-                      />
-                    ))}
-                  </div>
-                ),
-              },
-              ]}
-            />
+          <div
+            key={date}
+            id={`day-${date}`}
+            className={`${styles.dayAnchor} ${styles.dayGroup} ${
+              date === today ? styles.todayCard : ''
+            }`}
+          >
+            <div className={styles.dayHead}>
+              <span className={date === today ? styles.dayName : `${styles.dayName} ${styles.dayNamePast}`}>
+                {dayLabel(date)}
+              </span>
+              <span className={styles.dayCount}>{list.length} 题</span>
+            </div>
+            <div className={styles.list}>
+              {list.map((r) => (
+                <RecordCard
+                  key={r.id}
+                  record={r}
+                  flat
+                  onCategoryClick={handleCategoryClick}
+                  onTagClick={handleTagClick}
+                />
+              ))}
+            </div>
           </div>
         ),
       )}

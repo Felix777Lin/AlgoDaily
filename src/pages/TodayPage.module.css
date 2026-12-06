@@ -262,42 +262,29 @@
   color: var(--color-text-quaternary);
 }
 
-/* ===== 按天分组的记录流（ghost Collapse，每组一张独立卡片） ===== */
+/* ===== 按天分组的记录流（每组一张独立卡片，默认全部展开） ===== */
 
-/* 每个日期组：白底圆角卡片（ghost Collapse 的 item 覆盖）。
-   只作用于直接子级，避免影响记录内部「题解」折叠面板 */
-.dayCollapse > :global(.ant-collapse-item) {
+.dayGroup {
   margin-bottom: 12px;
   background: var(--color-bg-container);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* 今天：主色描边 + 极淡外圈，默认展开时也能一眼定位 */
-.todayCard > :global(.ant-collapse-item) {
+/* 今天：主色描边 + 极淡外圈，便于快速定位 */
+.todayCard {
   border-color: var(--color-primary-border);
   box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.06), var(--shadow-card);
 }
 
 /* 组头：日期 + 题数 */
-.dayCollapse > :global(.ant-collapse-item) > :global(.ant-collapse-header) {
-  padding: 14px 20px !important;
-  align-items: center;
-  transition: background-color 0.2s ease;
-}
-
-.dayCollapse > :global(.ant-collapse-item) > :global(.ant-collapse-header):hover {
-  background: #fafbfc;
-}
-
 .dayHead {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
+  padding: 14px 20px;
 }
 
 .dayName {
@@ -335,13 +322,10 @@
 }
 
 /* 组内记录列表：记录改为平铺行，避免卡片套卡片 */
-.dayCollapse > :global(.ant-collapse-item) > :global(.ant-collapse-content) > :global(.ant-collapse-content-box) {
-  padding: 0 20px 18px !important;
-}
-
 .list {
   display: flex;
   flex-direction: column;
+  padding: 0 20px 18px;
 }
 
 /* ===== 无限滚动 ===== */
