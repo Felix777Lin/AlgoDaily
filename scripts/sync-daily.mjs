@@ -84,7 +84,7 @@ function parseTags(value) {
  * 拆出题解中的元数据，正文写入 note，difficulty / tags 单独返回。
  * 支持两种写法（元数据不会渲染进正文）：
  *   1. 顶部 frontmatter：--- ... ---
- *   2. 任意位置的 meta 代码块（通常放末尾）：
+ *   2. 任意位置的 meta 代码块（通常放题解开头）：
  *      ```meta
  *      difficulty: 中等
  *      tags: 模拟, 贪心
