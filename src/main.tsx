@@ -9,23 +9,6 @@ import App from './App';
 import './styles/global.css';
 
 /**
- * Cloudflare Web Analytics：无 Cookie 的访问统计。
- * 在 Cloudflare 控制台 → Web Analytics 创建站点后可拿到 token，
- * 配置为构建环境变量 VITE_CF_ANALYTICS_TOKEN 即生效；未配置时不加载。
- */
-function initAnalytics() {
-  const token = import.meta.env.VITE_CF_ANALYTICS_TOKEN;
-  if (!token) return;
-  const script = document.createElement('script');
-  script.defer = true;
-  script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-  script.dataset.cfBeacon = JSON.stringify({ token });
-  document.head.appendChild(script);
-}
-
-initAnalytics();
-
-/**
  * 主题注入层：antd 组件跟随 darkAlgorithm 切换；
  * 自写样式的颜色全部来自 styles/global.css 的变量（html[data-theme] 覆写）。
  */
