@@ -111,25 +111,59 @@
   border-color: var(--color-primary-border);
 }
 
-/* 窄屏：收起品牌副标题与菜单图标，保证导航一行放得下 */
+/* 移动端导航抽屉：窄屏下替代横向菜单 */
+.navToggle {
+  display: none;
+}
+
+.drawerNav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drawerItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drawerItem:hover {
+  background: var(--color-fill-tertiary);
+}
+
+.drawerItemActive,
+.drawerItemActive:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.drawerIcon {
+  display: inline-flex;
+  font-size: 16px;
+}
+
+/* 窄屏：收起品牌副标题，导航收进抽屉，避免菜单与图标挤压 */
 @media (max-width: 640px) {
   .brandSub {
     display: none;
   }
 
   .menu {
-    min-width: 0;
-  }
-
-  .menu :global(.ant-menu-item-icon) {
     display: none !important;
   }
 
-  .menu :global(.ant-menu-title-content) {
-    margin-inline-start: 0 !important;
-  }
-
-  .menu:global(.ant-menu.ant-menu-horizontal) > :global(.ant-menu-item) {
-    padding-inline: 10px !important;
+  .navToggle {
+    display: inline-flex;
   }
 }

@@ -1,9 +1,18 @@
-import { Menu } from 'antd';
+import { useEffect, useState } from 'react';
+import { Drawer, Menu } from 'antd';
 import type { MenuProps } from 'antd';
-import { GithubOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons';
+import {
+  GithubOutlined,
+  MenuOutlined,
+  MoonOutlined,
+  SearchOutlined,
+  SunOutlined,
+} from '@ant-design/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
+import type { NavItem } from '../../config/navigation';
 import { NAV_ITEMS, REPO_URL } from '../../config/navigation';
 import { useThemeMode } from '../../hooks/theme';
+import SearchPalette from '../SearchPalette';
 import styles from './AppHeader.module.css';
 
 /** NavItem 含标签页标题等菜单外字段，按 antd 契约映射出菜单项 */
@@ -33,6 +42,31 @@ export default function AppHeader() {
   const { pathname } = useLocation();
   const { mode, toggle } = useThemeMode();
   const themeLabel = mode === 'dark' ? '切换到浅色主题' : '切换到暗色主题';
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const selectedKey = pathname.startsWith('/problem/') ? '/archive' : pathname;
+
+  // 统一处理菜单点击：外链新标签打开，站内跳路由；同时收起移动端抽屉
+  const goNav = (item: NavItem) => {
+    setNavOpen(false);
+    if (item.href) {
+      window.open(item.href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    navigate(item.key);
+  };
+
+  // Ctrl/⌘ + K 打开全站搜索
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
     <header className={styles.header}>
@@ -45,19 +79,24 @@ export default function AppHeader() {
         <div className={styles.right}>
           <Menu
             mode="horizontal"
-            selectedKeys={[pathname.startsWith('/problem/') ? '/archive' : pathname]}
+            selectedKeys={[selectedKey]}
             items={menuItems}
             onClick={({ key }) => {
               const item = NAV_ITEMS.find((n) => n.key === key);
-              if (item?.href) {
-                window.open(item.href, '_blank', 'noopener,noreferrer');
-                return;
-              }
-              navigate(key);
+              if (item) goNav(item);
             }}
             className={styles.menu}
             disabledOverflow
           />
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={() => setSearchOpen(true)}
+            title="搜索（Ctrl + K）"
+            aria-label="搜索"
+          >
+            <SearchOutlined />
+          </button>
           <button
             type="button"
             className={styles.iconButton}
@@ -77,8 +116,47 @@ export default function AppHeader() {
           >
             <GithubOutlined />
           </a>
+          <button
+            type="button"
+            className={`${styles.iconButton} ${styles.navToggle}`}
+            onClick={() => setNavOpen(true)}
+            title="导航菜单"
+            aria-label="导航菜单"
+          >
+            <MenuOutlined />
+          </button>
         </div>
       </div>
+      <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <Drawer
+        open={navOpen}
+        onClose={() => setNavOpen(false)}
+        placement="right"
+        width={240}
+        title="导航"
+        styles={{ body: { padding: 8 } }}
+      >
+        <nav className={styles.drawerNav}>
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={
+                item.key === selectedKey
+                  ? `${styles.drawerItem} ${styles.drawerItemActive}`
+                  : styles.drawerItem
+              }
+              onClick={() => goNav(item)}
+            >
+              <span className={styles.drawerIcon}>{item.icon}</span>
+              <span>
+                {item.label}
+                {item.href ? ' ↗' : ''}
+              </span>
+            </button>
+          ))}
+        </nav>
+      </Drawer>
     </header>
   );
 }

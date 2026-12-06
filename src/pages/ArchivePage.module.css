@@ -23,6 +23,19 @@
   max-width: 220px;
 }
 
+.filterSelect {
+  min-width: 110px;
+  max-width: 160px;
+}
+
+.yearSelect {
+  min-width: 110px;
+}
+
+.clearButton {
+  flex: none;
+}
+
 /* —— 月份卡片 —— */
 
 .monthGroup {

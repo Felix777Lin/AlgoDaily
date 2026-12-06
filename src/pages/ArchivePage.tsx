@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Drawer, Empty, Input, Select } from 'antd';
+import { Button, Drawer, Empty, Input, Select } from 'antd';
 import {
   AppstoreOutlined,
   BookOutlined,
@@ -11,14 +11,23 @@ import { Link, useSearchParams } from 'react-router-dom';
 import NoteContent from '../components/NoteContent';
 import DifficultyTag from '../components/common/DifficultyTag';
 import PageHeader from '../components/common/PageHeader';
-import type { Category, SolveRecord } from '../data/types';
-import { CATEGORY_LABELS } from '../data/types';
+import type { Category, Difficulty, SolveRecord } from '../data/types';
+import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '../data/types';
 import { problemPath } from '../config/navigation';
 import { fullDate, monthLabel } from '../utils/daily';
 import { RECORDS } from '../data/records';
 import styles from './ArchivePage.module.css';
 
 const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ label, value }));
+
+type DifficultyFilter = Difficulty | 'unknown';
+
+const DIFFICULTY_OPTIONS: { label: string; value: DifficultyFilter }[] = [
+  { label: DIFFICULTY_LABELS.easy, value: 'easy' },
+  { label: DIFFICULTY_LABELS.medium, value: 'medium' },
+  { label: DIFFICULTY_LABELS.hard, value: 'hard' },
+  { label: '未标注', value: 'unknown' },
+];
 
 /** 日期行内的一道题：题名进入可分享的详情页；日期和行尾箭头仍提供快速预览 */
 function ProblemItem({ record }: { record: SolveRecord }) {
@@ -41,9 +50,15 @@ export default function ArchivePage() {
   const [selectedCats, setSelectedCats] = useState<Category[]>(() =>
     searchParams.getAll('cat') as Category[],
   );
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(() => searchParams.get('q') ?? '');
   // 标签筛选：初始值来自 URL（今日页点击标签跳转 /archive?tag=xxx）
   const [selectedTags, setSelectedTags] = useState<string[]>(() => searchParams.getAll('tag'));
+  // 难度 / 来源 / 年份筛选
+  const [selectedDiffs, setSelectedDiffs] = useState<DifficultyFilter[]>(
+    () => searchParams.getAll('diff') as DifficultyFilter[],
+  );
+  const [selectedSources, setSelectedSources] = useState<string[]>(() => searchParams.getAll('src'));
+  const [year, setYear] = useState<string>(() => searchParams.get('year') ?? 'all');
   const [drawer, setDrawer] = useState<SolveRecord | null>(null);
   // 同一天多于一道题时，日期列/行尾箭头先打开当天的题目列表
   const [dayDrawer, setDayDrawer] = useState<{ date: string; list: SolveRecord[] } | null>(null);
@@ -56,30 +71,49 @@ export default function ArchivePage() {
     }
   };
 
-  // 筛选变化写回 URL，刷新/分享后仍保留筛选
+  // 筛选变化写回 URL（关键词防抖 250ms），刷新/分享后仍保留筛选
   useEffect(() => {
-    const params = new URLSearchParams();
-    selectedCats.forEach((c) => params.append('cat', c));
-    selectedTags.forEach((t) => params.append('tag', t));
-    setSearchParams(params);
-  }, [selectedCats, selectedTags, setSearchParams]);
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams();
+      selectedCats.forEach((c) => params.append('cat', c));
+      selectedTags.forEach((t) => params.append('tag', t));
+      selectedDiffs.forEach((d) => params.append('diff', d));
+      selectedSources.forEach((s) => params.append('src', s));
+      if (year !== 'all') params.set('year', year);
+      const kw = keyword.trim();
+      if (kw) params.set('q', kw);
+      setSearchParams(params, { replace: true });
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [
+    selectedCats,
+    selectedTags,
+    selectedDiffs,
+    selectedSources,
+    year,
+    keyword,
+    setSearchParams,
+  ]);
 
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     return records.filter(
       (r) =>
-        // 分类：多选 OR（只要命中一个即保留；空数组 = 全部）
+        // 分类 / 难度 / 来源：多选 OR（只要命中一个即保留；空数组 = 全部）
         (selectedCats.length === 0 || selectedCats.includes(r.category)) &&
+        (selectedDiffs.length === 0 || selectedDiffs.includes(r.difficulty ?? 'unknown')) &&
+        (selectedSources.length === 0 || selectedSources.includes(r.source)) &&
+        (year === 'all' || r.date.startsWith(year)) &&
         // 标签：须同时包含所有选中标签（AND 语义）
         selectedTags.every((t) => r.tags.includes(t)) &&
-        // 关键词：标题 / 标签 / 来源（题解按需加载，不参与搜索）
+        // 关键词：标题 / 题号 / 标签 / 来源（题解按需加载，不参与搜索）
         (kw === '' ||
           r.title.toLowerCase().includes(kw) ||
           r.id.toLowerCase().includes(kw) ||
           r.source.toLowerCase().includes(kw) ||
           r.tags.some((t) => t.toLowerCase().includes(kw))),
     );
-  }, [records, selectedCats, selectedTags, keyword]);
+  }, [records, selectedCats, selectedDiffs, selectedSources, year, selectedTags, keyword]);
 
   // 全部出现过的标签（去重排序），作为筛选下拉选项
   const tagOptions = useMemo(() => {
@@ -87,6 +121,39 @@ export default function ArchivePage() {
     for (const r of records) for (const t of r.tags) set.add(t);
     return [...set].sort((a, b) => a.localeCompare(b)).map((t) => ({ label: t, value: t }));
   }, [records]);
+
+  // 全部来源 / 年份（去重）
+  const sourceOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of records) set.add(r.source);
+    return [...set].sort((a, b) => a.localeCompare(b)).map((s) => ({ label: s, value: s }));
+  }, [records]);
+
+  const yearOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of records) set.add(r.date.slice(0, 4));
+    return [
+      { label: '全部年份', value: 'all' },
+      ...[...set].sort((a, b) => (a < b ? 1 : -1)).map((y) => ({ label: y, value: y })),
+    ];
+  }, [records]);
+
+  const hasFilters =
+    selectedCats.length > 0 ||
+    selectedTags.length > 0 ||
+    selectedDiffs.length > 0 ||
+    selectedSources.length > 0 ||
+    year !== 'all' ||
+    keyword.trim() !== '';
+
+  const clearFilters = () => {
+    setSelectedCats([]);
+    setSelectedTags([]);
+    setSelectedDiffs([]);
+    setSelectedSources([]);
+    setYear('all');
+    setKeyword('');
+  };
 
   // 按月份分组，月份降序；组内再按日期分组，日期降序
   const monthGroups = useMemo(() => {
@@ -121,10 +188,18 @@ export default function ArchivePage() {
         title="归档"
         sub={`共收录 ${recordedDays} 天 · ${records.length} 条记录${
           solvedCount > 0 ? ` · 独立解出 ${solvedCount} 条` : ''
-        }`}
+        }${hasFilters ? ` · 筛选出 ${filtered.length} 条` : ''}`}
       />
 
       <div className={styles.toolbar}>
+        <Input
+          allowClear
+          prefix={<SearchOutlined />}
+          placeholder="搜索题名 / 题号 / 标签 / 来源"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          className={styles.searchInput}
+        />
         <Select
           mode="multiple"
           allowClear
@@ -135,14 +210,6 @@ export default function ArchivePage() {
           onChange={(v) => setSelectedCats(v as Category[])}
           maxTagCount="responsive"
           className={styles.catSelect}
-        />
-        <Input
-          allowClear
-          prefix={<SearchOutlined />}
-          placeholder="搜索题名 / 题号 / 标签 / 来源"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          className={styles.searchInput}
         />
         <Select
           mode="multiple"
@@ -155,6 +222,37 @@ export default function ArchivePage() {
           maxTagCount="responsive"
           className={styles.tagSelect}
         />
+        <Select
+          mode="multiple"
+          allowClear
+          placeholder="难度"
+          options={DIFFICULTY_OPTIONS}
+          value={selectedDiffs}
+          onChange={(v) => setSelectedDiffs(v as DifficultyFilter[])}
+          maxTagCount="responsive"
+          className={styles.filterSelect}
+        />
+        <Select
+          mode="multiple"
+          allowClear
+          placeholder="来源"
+          options={sourceOptions}
+          value={selectedSources}
+          onChange={(v) => setSelectedSources(v as string[])}
+          maxTagCount="responsive"
+          className={styles.filterSelect}
+        />
+        <Select
+          options={yearOptions}
+          value={year}
+          onChange={(v) => setYear(v)}
+          className={styles.yearSelect}
+        />
+        {hasFilters && (
+          <Button type="link" size="small" onClick={clearFilters} className={styles.clearButton}>
+            清除筛选
+          </Button>
+        )}
       </div>
 
       {monthGroups.length === 0 ? (
