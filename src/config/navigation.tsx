@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import {
   BarChartOutlined,
+  CalendarOutlined,
   CodeOutlined,
   FolderOutlined,
-  HomeOutlined,
   UnorderedListOutlined,
 } from '@ant-design/icons';
 
@@ -26,7 +26,7 @@ export const TEMPLATE_URL = 'https://felix777lin.github.io/AlgoVault/';
  * 新增页面时在此加一项，再到 App.tsx 注册懒加载路由即可。
  */
 export const NAV_ITEMS: NavItem[] = [
-  { key: '/', icon: <HomeOutlined />, label: '日常', title: '日常' },
+  { key: '/', icon: <CalendarOutlined />, label: '日常', title: '日常' },
   { key: '/archive', icon: <FolderOutlined />, label: '归档', title: '归档' },
   { key: '/lists', icon: <UnorderedListOutlined />, label: '题单', title: '题单' },
   {
