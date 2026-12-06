@@ -5,7 +5,6 @@ import PageHeader from '../components/common/PageHeader';
 import StatCards from '../components/common/StatCards';
 import Panel from '../components/common/Panel';
 import { RECORDS } from '../data/records';
-import { getTagStats } from '../data/tags';
 import { countByDate } from '../utils/heatmap';
 import { MONTH_NAMES } from '../utils/daily';
 import styles from './StatsPage.module.css';
@@ -53,10 +52,6 @@ export default function StatsPage() {
   }, [records, scopedRecords, year]);
 
   const trendMax = Math.max(1, ...trend.map((t) => t.count));
-
-  // 标签分布（与首页、归档共用同一套标签，暂无记录的显示 0）
-  const tagRows = useMemo(() => getTagStats(scopedRecords).list, [scopedRecords]);
-  const tagMax = Math.max(1, ...tagRows.map((row) => row.count));
 
   // 刷题热力图：每天记录数；「全部」时展示当前自然年，选中年份时展示该年
   const heatmapCounts = useMemo(() => countByDate(records), [records]);
@@ -110,24 +105,6 @@ export default function StatsPage() {
                 </div>
               ))}
             </div>
-          </Panel>
-
-          <Panel title="标签分布" className={styles.distPanel}>
-            {tagRows.map(({ name, count }) => (
-              <div key={name} className={styles.distRow}>
-                <span className={styles.distLabel}>{name}</span>
-                <div className={styles.distTrack}>
-                  <div
-                    className={styles.distBar}
-                    style={{
-                      width: `${(count / tagMax) * 100}%`,
-                      background: 'var(--color-primary)',
-                    }}
-                  />
-                </div>
-                <span className={styles.distCount}>{count}</span>
-              </div>
-            ))}
           </Panel>
 
           <Panel title={`刷题热力图（${heatmapYear} 年）`}>
