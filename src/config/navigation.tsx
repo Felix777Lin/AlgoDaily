@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import {
-  AppstoreOutlined,
   BarChartOutlined,
+  FolderOutlined,
   HomeOutlined,
   UnorderedListOutlined,
 } from '@ant-design/icons';
@@ -21,7 +21,7 @@ export interface NavItem {
  */
 export const NAV_ITEMS: NavItem[] = [
   { key: '/', icon: <HomeOutlined />, label: '日常', title: '日常' },
-  { key: '/archive', icon: <AppstoreOutlined />, label: '归档', title: '归档' },
+  { key: '/archive', icon: <FolderOutlined />, label: '归档', title: '归档' },
   { key: '/lists', icon: <UnorderedListOutlined />, label: '题单', title: '题单' },
   { key: '/stats', icon: <BarChartOutlined />, label: '统计', title: '统计' },
 ];
