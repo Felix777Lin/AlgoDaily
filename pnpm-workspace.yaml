@@ -11,3 +11,5 @@ onlyBuiltDependencies:
 # 解析为模块整体而非函数，导致 KaTeX 内联样式被 react-markdown 静默丢弃（公式上下标错位）
 overrides:
   style-to-js: 1.1.21
+  # 修复 GHSA-238p-pmpm-9mq7（katex < 0.18.2 原型污染绕过 trust 限制）
+  katex: ^0.19.1
