@@ -6,9 +6,10 @@
   padding: 60px 0;
 }
 
+/* 题单按行排列：每个题单占满一行，新题单依次向下追加 */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 12px;
 }
 
@@ -16,6 +17,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 16px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
