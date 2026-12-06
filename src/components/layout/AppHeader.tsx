@@ -11,9 +11,11 @@ const menuItems = NAV_ITEMS.map(
     key: n.key,
     icon: n.icon,
     label: n.href ? (
-      <span>
+      <span className={styles.externalLabel}>
         {n.label}
-        <span className={styles.externalArrow}>↗</span>
+        <span className={styles.externalArrow} aria-hidden="true">
+          ↗
+        </span>
       </span>
     ) : (
       n.label
