@@ -30,6 +30,14 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # 数据仓库是私有仓库：用令牌重写该仓库的 HTTPS 地址，避免克隆时要求登录
+      # 令牌只注入 git 配置，不会出现在日志或生成的文件里
+      - name: Configure data repo auth
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          git config --global url."https://x-access-token:${DATA_REPO_TOKEN}@github.com/Felix777Lin/Aigorithm-Contest.git".insteadOf "https://github.com/Felix777Lin/Aigorithm-Contest.git"
+
       - run: pnpm sync:daily
 
       - name: Commit generated data
