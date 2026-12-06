@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Drawer, Menu } from 'antd';
 import type { MenuProps } from 'antd';
 import {
@@ -12,8 +12,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { NavItem } from '../../config/navigation';
 import { NAV_ITEMS, REPO_URL } from '../../config/navigation';
 import { useThemeMode } from '../../hooks/theme';
-import SearchPalette from '../SearchPalette';
 import styles from './AppHeader.module.css';
+
+// 搜索面板只在首次打开时加载，弹窗与输入框不进入首屏包
+const SearchPalette = lazy(() => import('../SearchPalette'));
 
 /** NavItem 含标签页标题等菜单外字段，按 antd 契约映射出菜单项 */
 const menuItems = NAV_ITEMS.map(
@@ -43,6 +45,7 @@ export default function AppHeader() {
   const { mode, toggle } = useThemeMode();
   const themeLabel = mode === 'dark' ? '切换到浅色主题' : '切换到暗色主题';
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchReady, setSearchReady] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const selectedKey = pathname.startsWith('/problem/')
     ? '/archive'
@@ -65,6 +68,7 @@ export default function AppHeader() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setSearchReady(true);
         setSearchOpen(true);
       }
     };
@@ -95,7 +99,10 @@ export default function AppHeader() {
           <button
             type="button"
             className={styles.iconButton}
-            onClick={() => setSearchOpen(true)}
+            onClick={() => {
+              setSearchReady(true);
+              setSearchOpen(true);
+            }}
             title="搜索（Ctrl + K）"
             aria-label="搜索"
           >
@@ -131,7 +138,11 @@ export default function AppHeader() {
           </button>
         </div>
       </div>
-      <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchReady && (
+        <Suspense fallback={null}>
+          <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      )}
       <Drawer
         open={navOpen}
         onClose={() => setNavOpen(false)}

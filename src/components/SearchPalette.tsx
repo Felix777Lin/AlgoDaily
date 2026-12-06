@@ -18,6 +18,31 @@ interface Props {
 
 const MAX_RESULTS = 8;
 
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** 把命中的关键词包成 mark，大小写不敏感 */
+function Highlight({ text, keyword }: { text: string; keyword: string }) {
+  const query = keyword.trim();
+  if (!query) return <>{text}</>;
+  const parts = text.split(new RegExp(`(${escapeRegExp(query)})`, 'gi'));
+  const lower = query.toLowerCase();
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.toLowerCase() === lower ? (
+          <mark key={index} className={styles.mark}>
+            {part}
+          </mark>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 /** 简单加权：标题 > 标签 > 题号 > 来源，数据量小，不引入搜索库 */
 function scoreRecord(record: SolveRecord, q: string): number {
   const title = record.title.toLowerCase();
@@ -128,9 +153,14 @@ export default function SearchPalette({ open, onClose }: Props) {
               onMouseEnter={() => setActive(index)}
               onClick={() => openRecord(record)}
             >
-              <span className={styles.itemTitle}>{record.title}</span>
+              <span className={styles.itemTitle}>
+                <Highlight text={record.title} keyword={keyword} />
+              </span>
               <span className={styles.itemMeta}>
-                {fullDate(record.date)} · {record.source}
+                <Highlight
+                  text={`${fullDate(record.date)} · ${record.source}`}
+                  keyword={keyword}
+                />
               </span>
               <DifficultyTag record={record} size="sm" />
             </button>

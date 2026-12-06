@@ -76,6 +76,14 @@
   color: var(--color-text-tertiary);
 }
 
+/* 关键词命中高亮 */
+.mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+}
+
 .footer {
   display: flex;
   justify-content: space-between;

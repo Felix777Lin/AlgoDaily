@@ -25,6 +25,96 @@
   margin-top: 4px;
 }
 
+/* 锚点跳转时避开吸顶导航 */
+.note h2,
+.note h3 {
+  scroll-margin-top: 84px;
+}
+
+/* ===== 目录（默认折叠，避免遮挡正文） ===== */
+.toc {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-fill-quaternary);
+  font-size: 13px;
+}
+
+.tocSummary {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.note .tocList {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.tocList a {
+  color: var(--color-text-tertiary);
+}
+
+.tocList a:hover {
+  color: var(--color-primary);
+}
+
+.tocSub {
+  margin-left: 14px;
+  list-style: circle;
+}
+
+/* ===== 代码块与复制按钮 ===== */
+.codeBlock {
+  position: relative;
+  margin: 12px 0;
+}
+
+.codeBlock pre {
+  margin: 0;
+}
+
+.copyButton {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-container);
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.codeBlock:hover .copyButton,
+.copyButton:focus-visible {
+  opacity: 1;
+}
+
+.copyButton:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary-border);
+}
+
+/* 触屏设备没有 hover，按钮常显 */
+@media (hover: none) {
+  .copyButton {
+    opacity: 1;
+  }
+}
+
 .note ul,
 .note ol {
   margin: 8px 0;
