@@ -1,8 +1,35 @@
-/* 页头简介与数据概览 */
-.headerSub {
+/* 首页 Hero：标题、定位说明与两个入口 */
+.hero {
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.heroTitle {
+  margin: 0 0 10px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.heroDesc {
+  max-width: 760px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.heroMeta {
+  margin-bottom: 18px;
+}
+
+.heroActions {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .headerLink {
@@ -45,14 +72,6 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--color-text-tertiary);
-}
-
-.recentHead::before {
-  content: '';
-  width: 3px;
-  height: 12px;
-  border-radius: 2px;
-  background: var(--color-primary);
 }
 
 .recentDays {
@@ -120,6 +139,10 @@
 }
 
 @media (max-width: 760px) {
+  .heroTitle {
+    font-size: 28px;
+  }
+
   .recentDays {
     overflow-x: auto;
     padding-bottom: 4px;
@@ -139,6 +162,7 @@
 /* 首页标签速览面板 */
 .tagPanel {
   margin-bottom: 24px;
+  scroll-margin-top: 80px;
 }
 
 /* 面板标题：标签总数做成弱化胶囊 */

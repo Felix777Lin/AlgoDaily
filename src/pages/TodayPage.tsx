@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Spin } from 'antd';
+import { Button, Spin } from 'antd';
+import { CalendarOutlined, FolderOpenOutlined, TagsOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import BeijingClock from '../components/BeijingClock';
 import RecordCard from '../components/RecordCard';
-import PageHeader from '../components/common/PageHeader';
 import Panel from '../components/common/Panel';
 import type { Category, SolveRecord } from '../data/types';
 import { RECORDS } from '../data/records';
@@ -23,16 +23,19 @@ export default function TodayPage() {
   const records = RECORDS;
   const today = todayKey();
 
+  const recordsByDate = useMemo(() => {
+    const map = new Map<string, SolveRecord[]>();
+    for (const r of records) {
+      const list = map.get(r.date) ?? [];
+      list.push(r);
+      map.set(r.date, list);
+    }
+    return map;
+  }, [records]);
+
   // 从最早记录日到今天的所有自然日；没有记录的日子也保留，用来展示偷懒提示
   const dayGroups = useMemo(() => {
-    const byDate = new Map<string, SolveRecord[]>();
-    for (const r of records) {
-      const list = byDate.get(r.date) ?? [];
-      list.push(r);
-      byDate.set(r.date, list);
-    }
-
-    const dates = [...byDate.keys()].sort();
+    const dates = [...recordsByDate.keys()].sort();
     const earliest = dates[0] ?? today;
     const latest = dates[dates.length - 1] ?? today;
     const start = latest > today ? latest : today;
@@ -40,17 +43,21 @@ export default function TodayPage() {
 
     const groups: { date: string; list: SolveRecord[] }[] = [];
     for (let cursor = start; cursor >= end; cursor = addDays(cursor, -1)) {
-      groups.push({ date: cursor, list: byDate.get(cursor) ?? [] });
+      groups.push({ date: cursor, list: recordsByDate.get(cursor) ?? [] });
     }
     return groups;
-  }, [records, today]);
+  }, [recordsByDate, today]);
 
-  // 数据概览与最近 7 天速览
-  const recordedDays = useMemo(
-    () => new Set(records.map((r) => r.date)).size,
-    [records],
+  // 数据概览与最近 7 天速览（固定 7 天，包含无记录的日子）
+  const recordedDays = useMemo(() => recordsByDate.size, [recordsByDate]);
+  const recentDays = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => {
+        const date = addDays(today, -i);
+        return { date, list: recordsByDate.get(date) ?? [] };
+      }),
+    [recordsByDate, today],
   );
-  const recentDays = dayGroups.slice(0, 7);
 
   // 无限滚动：已展开加载的自然日数
   const [visibleCount, setVisibleCount] = useState(INITIAL_DAYS);
@@ -75,6 +82,13 @@ export default function TodayPage() {
   // 速览条点击：平滑滚动到对应日期
   const scrollToDay = (date: string) => {
     document.getElementById(`day-${date}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
+
+  const scrollToTags = () => {
+    document.getElementById('tag-panel')?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     });
@@ -114,34 +128,80 @@ export default function TodayPage() {
 
   return (
     <div>
-      <PageHeader
-        title="刷题记录"
-        sub={
-          <span className={styles.headerSub}>
-            <span>
-              记录每天的算法练习与题解，数据来自{' '}
-              <a
-                className={styles.headerLink}
-                href={DATA_REPO_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Daily_Problems
-              </a>
-              。
-            </span>
-            <span className={styles.headerStats}>
-              已记录 {recordedDays} 天
-              <span className={styles.headerDot}>·</span>
-              共 {records.length} 题
-              <span className={styles.headerDot}>·</span>
-              <BeijingClock />
-            </span>
-          </span>
-        }
-      />
+      <header className={styles.hero}>
+        <h1 className={styles.heroTitle}>AlgoDaily 的每日算法题</h1>
+        <p className={styles.heroDesc}>
+          完整题面 · 思路 · 题解，直接在网页上阅读。每天记录算法练习，数据自动同步自{' '}
+          <a
+            className={styles.headerLink}
+            href={DATA_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub 数据仓库
+          </a>
+          。
+        </p>
+        <div className={`${styles.headerStats} ${styles.heroMeta}`}>
+          已记录 {recordedDays} 天
+          <span className={styles.headerDot}>·</span>
+          共 {records.length} 题
+          <span className={styles.headerDot}>·</span>
+          <BeijingClock />
+        </div>
+        <div className={styles.heroActions}>
+          <Button
+            type="primary"
+            icon={<FolderOpenOutlined />}
+            onClick={() => navigate('/archive')}
+          >
+            浏览历史归档
+          </Button>
+          <Button icon={<TagsOutlined />} onClick={scrollToTags}>
+            按算法标签筛选
+          </Button>
+        </div>
+      </header>
+
+      {records.length > 0 && (
+        <section className={styles.recentStrip} aria-label="最近刷题速览">
+          <div className={styles.recentHead}>
+            <CalendarOutlined aria-hidden="true" />
+            <span>最近 7 天</span>
+          </div>
+          <div className={styles.recentDays}>
+            {recentDays.map(({ date, list }) => {
+              const d = parseDate(date);
+              const count = list.length;
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  className={[
+                    styles.recentDay,
+                    count === 0 ? styles.recentDayEmpty : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={() => scrollToDay(date)}
+                  aria-label={`${d.getMonth() + 1}月${d.getDate()}日，${count} 题`}
+                >
+                  <span className={styles.recentDate}>
+                    {d.getMonth() + 1}/{d.getDate()}
+                  </span>
+                  <span className={styles.recentWeek}>
+                    {`周${WEEKDAYS[d.getDay()]}`}
+                  </span>
+                  <span className={styles.recentCount}>{count} 题</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <Panel
+        id="tag-panel"
         title={
           <span className={styles.panelTitle}>
             按算法标签筛选
@@ -179,40 +239,6 @@ export default function TodayPage() {
           </>
         )}
       </Panel>
-
-      {records.length > 0 && (
-        <section className={styles.recentStrip} aria-label="最近刷题速览">
-          <div className={styles.recentHead}>最近 {recentDays.length} 天</div>
-          <div className={styles.recentDays}>
-            {recentDays.map(({ date, list }) => {
-              const d = parseDate(date);
-              const count = list.length;
-              return (
-                <button
-                  key={date}
-                  type="button"
-                  className={[
-                    styles.recentDay,
-                    count === 0 ? styles.recentDayEmpty : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  onClick={() => scrollToDay(date)}
-                  aria-label={`${d.getMonth() + 1}月${d.getDate()}日，${count} 题`}
-                >
-                  <span className={styles.recentDate}>
-                    {d.getMonth() + 1}/{d.getDate()}
-                  </span>
-                  <span className={styles.recentWeek}>
-                    {`周${WEEKDAYS[d.getDay()]}`}
-                  </span>
-                  <span className={styles.recentCount}>{count} 题</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {visibleGroups.map(({ date, list }) =>
         list.length === 0 ? (
