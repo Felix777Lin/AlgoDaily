@@ -81,7 +81,9 @@ category: dp
 
 ## 部署
 
-Cloudflare Pages：Connect to Git → 选择本仓库；Framework preset 选 Vite，构建命令 `pnpm build`，输出目录 `dist`。`public/_redirects` 已配置 SPA 回退，直接访问 `/archive`、`/lists`、`/stats`、`/problem/:id` 不会 404。
+线上地址：**https://acmloj.dpdns.org**（Cloudflare Pages 项目 `algodaily`）
+
+Cloudflare Pages：Connect to Git → 选择本仓库；Framework preset 选 Vite，构建命令 `pnpm build`，输出目录 `dist`，环境变量 `NODE_VERSION=22`。`public/_redirects` 已配置 SPA 回退，直接访问 `/archive`、`/lists`、`/stats`、`/problem/:id` 不会 404。推送后自动构建发布。
 
 ## 页面
 
