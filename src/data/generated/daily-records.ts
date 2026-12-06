@@ -5,23 +5,32 @@ import type { SolveRecord } from '../types';
 export const DAILY_RECORDS: SolveRecord[] = [
   {
     "id": "daily-20261206-144A",
-    "title": "144A",
+    "title": "Arrival of the General",
     "source": "Codeforces",
     "url": "https://codeforces.com/problemset/problem/144/A",
     "category": "other",
-    "tags": [],
+    "tags": [
+      "构造"
+    ],
     "date": "2026-12-06",
-    "hasNote": false
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
   },
   {
     "id": "daily-20261206-2285A",
-    "title": "2285A",
+    "title": "Composite Permutation",
     "source": "Codeforces",
     "url": "https://codeforces.com/problemset/problem/2285/A",
     "category": "other",
-    "tags": [],
+    "tags": [
+      "构造",
+      "数学"
+    ],
     "date": "2026-12-06",
-    "hasNote": false
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
   },
   {
     "id": "daily-20261205-469A",

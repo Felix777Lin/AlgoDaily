@@ -4,7 +4,7 @@
  *   1. 克隆/更新到 .contest-cache（已 gitignore，不提交）
  *   2. 按目录结构解析 Daily_Problems/<年>/<月>/<YYYYMMDD>/*.cpp，
  *      并依据文件名识别 AtCoder / Codeforces / 洛谷
- *   3. 读取同名 .md 题解作为记录笔记（同目录仅一题时兼容 YYYYMMDD_Solution.md）
+ *   3. 读取同名 .md 题解作为记录笔记；无同名文件时，从 YYYYMMDD_Solution.md 按题目标题分段匹配
  *   4. 生成 src/data/generated/daily-records.ts（记录元数据 + 题解笔记）
  *   5. 读取 题单/<专题>/*.md，生成 src/data/generated/problem-lists.ts（题单）
  *
@@ -227,26 +227,44 @@ function sanitizeId(value) {
     .slice(0, 120);
 }
 
+function containsToken(text, token) {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`, 'i').test(text);
+}
+
 function main() {
   ensureRepo();
 
   const allFiles = walk(CACHE).filter((f) => !f.startsWith('.'));
   const sizes = new Map(allFiles.map((f) => [f, fs.statSync(path.join(CACHE, f)).size]));
 
-  // 题解笔记索引：优先与 .cpp 同名；同目录只有一题时兼容 YYYYMMDD_Solution.md / Solution.md
+  // 题解笔记索引：优先与 .cpp 同名；无同名文件时，从 YYYYMMDD_Solution.md 按题目标题分段匹配
   const noteByBase = new Map();
   const dailyNoteByDir = new Map();
-  const cppCountByDir = new Map();
+  const cppBasesByDir = new Map();
   for (const rel of allFiles) {
     if (!/^Daily_Problems\/\d{4}\/\d{2}\/\d{8}\//.test(rel)) continue;
     const dir = path.posix.dirname(rel);
     const file = path.posix.basename(rel);
     if (file.endsWith('.cpp')) {
-      cppCountByDir.set(dir, (cppCountByDir.get(dir) ?? 0) + 1);
+      const base = path.posix.basename(file, '.cpp');
+      cppBasesByDir.set(dir, [...(cppBasesByDir.get(dir) ?? []), base]);
     } else if (file.endsWith('.md')) {
       const base = path.posix.basename(file, '.md');
       noteByBase.set(`${dir}/${base}`, rel);
       if (/^(?:\d{8}_)?solution$/i.test(base)) dailyNoteByDir.set(dir, rel);
+    }
+  }
+
+  // 同一天的合并题解按一级标题分段，标题中出现题号（如 # Codeforce/2285A/...）即归属该题
+  const dailySectionByDirBase = new Map();
+  for (const [dir, rel] of dailyNoteByDir) {
+    const bases = cppBasesByDir.get(dir) ?? [];
+    if (!bases.length) continue;
+    for (const section of readText(rel).split(/\n(?=#\s+)/)) {
+      const heading = section.split('\n', 1)[0];
+      const base = bases.find((b) => containsToken(heading, b));
+      if (base) dailySectionByDirBase.set(`${dir}/${base}`.toLowerCase(), section.trim());
     }
   }
 
@@ -303,12 +321,19 @@ function main() {
     const id = n === 0 ? idBase : `${idBase}-${n + 1}`;
 
     const dir = path.posix.dirname(rel);
-    const noteRel =
-      noteByBase.get(`${dir}/${base}`) ??
-      (cppCountByDir.get(dir) === 1 ? dailyNoteByDir.get(dir) : undefined);
-    const parsed = noteRel
-      ? parseSolution(readText(noteRel))
-      : { note: '', difficulty: undefined, difficultyLabel: undefined, tags: [], category: '' };
+    const ownNoteRel = noteByBase.get(`${dir}/${base}`);
+    const daySection = dailySectionByDirBase.get(`${dir}/${base}`.toLowerCase());
+    const onlyNoteRel = cppBasesByDir.get(dir)?.length === 1 ? dailyNoteByDir.get(dir) : undefined;
+    let parsed;
+    if (ownNoteRel) {
+      parsed = parseSolution(readText(ownNoteRel));
+    } else if (daySection) {
+      parsed = parseSolution(daySection);
+    } else if (onlyNoteRel) {
+      parsed = parseSolution(readText(onlyNoteRel));
+    } else {
+      parsed = { note: '', difficulty: undefined, difficultyLabel: undefined, tags: [], category: '' };
+    }
     const { difficulty, difficultyLabel, tags } = parsed;
     const title = parsed.note ? extractProblemName(parsed.note, base) : base;
     const note = parsed.note ? stripLeadingHeading(parsed.note) : '';

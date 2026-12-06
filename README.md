@@ -50,7 +50,7 @@ pnpm sync:daily
 
 ### 题解格式
 
-在日期目录下放与 `.cpp` 同名的 `.md`（如 `2276A.cpp` + `2276A.md`）；当天只有一题时也兼容 `YYYYMMDD_Solution.md`。难度、标签、分类写在题解开头的 `meta` 块中（会从正文移除）：
+在日期目录下放与 `.cpp` 同名的 `.md`（如 `2276A.cpp` + `2276A.md`）；也可以把当天多题合并写成 `YYYYMMDD_Solution.md`，按每题的 `# 标题` 分段自动匹配，标题需包含题号（如 `# Codeforce/2285A/Composite Permutation`）；只有一题时整篇归该题。难度、标签、分类写在题解开头的 `meta` 块中（会从正文移除）：
 
 ````markdown
 # Codeforces/2276A/Perfect Sandwiches
