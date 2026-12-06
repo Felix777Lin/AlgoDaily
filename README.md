@@ -1,6 +1,6 @@
 # AlgoDaily
 
-个人算法题解归档站点：在比赛仓库提交题解，同步后按日期归档，并把专题题单渲染成「题单」页。纯静态（无后端、无数据库），数据随构建打包，部署在 GitHub Pages。
+个人算法题解归档站点：在比赛仓库提交题解，同步后按日期归档，并把专题题单渲染成「题单」页。纯静态（无后端、无数据库），数据随构建打包，部署在 Cloudflare Pages。
 
 > 站点只读，所有内容变更都通过提交数据源仓库完成。
 
@@ -18,7 +18,8 @@ src/
 ├── config/        导航与路由
 └── utils/         日期与热力图工具
 scripts/sync-daily.mjs         数据同步脚本
-.github/workflows/             每日同步与 Pages 部署
+.github/workflows/             每日数据同步
+public/_redirects              SPA 回退规则
 ```
 
 ## 本地开发
@@ -76,15 +77,11 @@ category: dp
 
 ## 自动同步
 
-`.github/workflows/sync-daily.yml` 每天 12:00（北京时间）运行 `pnpm sync:daily`，仅在生成内容变化时提交；也可在 Actions 页面手动触发。生成数据更新后会自动触发 Pages 部署。
+`.github/workflows/sync-daily.yml` 每天 12:00（北京时间）运行 `pnpm sync:daily`，仅在生成内容变化时提交；也可在 Actions 页面手动触发。生成数据更新后 Cloudflare Pages 会自动构建发布。
 
 ## 部署
 
-GitHub Pages，由 `.github/workflows/deploy-pages.yml` 自动构建发布：推送到 `main` 或每日同步完成后触发。
-
-- 地址：https://Felix777Lin.github.io/AlgoDaily/
-- 仓库 Settings → Pages 的 Source 已设为 GitHub Actions
-- CI 中 `base` 为 `/AlgoDaily/`，本地开发仍为 `/`；深链由构建时生成的 `404.html` 承接
+Cloudflare Pages：Connect to Git → 选择本仓库；Framework preset 选 Vite，构建命令 `pnpm build`，输出目录 `dist`。`public/_redirects` 已配置 SPA 回退，直接访问 `/archive`、`/lists`、`/stats`、`/problem/:id` 不会 404。
 
 ## 页面
 

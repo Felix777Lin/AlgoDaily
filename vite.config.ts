@@ -3,8 +3,6 @@ import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
 export default defineConfig({
-  // GitHub Pages 项目站点部署在 /AlgoDaily/ 子路径；CI 中通过 GITHUB_PAGES 开启，本地保持根路径
-  base: process.env.GITHUB_PAGES === '1' ? '/AlgoDaily/' : '/',
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 1000,
