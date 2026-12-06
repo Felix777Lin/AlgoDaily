@@ -2,8 +2,8 @@ name: Sync daily problems
 
 on:
   schedule:
-    # 每天 12:00（Asia/Shanghai）检查一次数据源仓库
-    - cron: '0 4 * * *'
+    # 每天 00:00（Asia/Shanghai）检查一次数据源仓库（UTC 16:00）
+    - cron: '0 16 * * *'
   workflow_dispatch:
 
 permissions:

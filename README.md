@@ -77,7 +77,7 @@ category: dp
 
 ## 自动同步
 
-`.github/workflows/sync-daily.yml` 每天 12:00（北京时间）运行 `pnpm sync:daily`，仅在生成内容变化时提交；也可在 Actions 页面手动触发。生成数据更新后 Cloudflare Pages 会自动构建发布。
+`.github/workflows/sync-daily.yml` 每天 00:00（北京时间）运行 `pnpm sync:daily`，仅在生成内容变化时提交；也可在 Actions 页面手动触发。生成数据更新后 Cloudflare Pages 会自动构建发布。
 
 ## 部署
 
