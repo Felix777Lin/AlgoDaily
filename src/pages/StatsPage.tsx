@@ -4,9 +4,8 @@ import Heatmap from '../components/Heatmap';
 import PageHeader from '../components/common/PageHeader';
 import StatCards from '../components/common/StatCards';
 import Panel from '../components/common/Panel';
-import type { Category } from '../data/types';
-import { CATEGORY_LABELS } from '../data/types';
 import { RECORDS } from '../data/records';
+import { getTagStats } from '../data/tags';
 import { countByDate } from '../utils/heatmap';
 import { MONTH_NAMES } from '../utils/daily';
 import styles from './StatsPage.module.css';
@@ -55,19 +54,9 @@ export default function StatsPage() {
 
   const trendMax = Math.max(1, ...trend.map((t) => t.count));
 
-  // 分类分布（范围内）
-  const categoryRows = useMemo(() => {
-    const counts = new Map<Category, number>();
-    for (const r of scopedRecords) {
-      counts.set(r.category, (counts.get(r.category) ?? 0) + 1);
-    }
-    const rows = Object.entries(CATEGORY_LABELS).map(([key, label]) => ({
-      key,
-      label,
-      count: counts.get(key as Category) ?? 0,
-    }));
-    return rows.sort((a, b) => b.count - a.count);
-  }, [scopedRecords]);
+  // 标签分布（与首页、归档共用同一套标签，暂无记录的显示 0）
+  const tagRows = useMemo(() => getTagStats(scopedRecords).list, [scopedRecords]);
+  const tagMax = Math.max(1, ...tagRows.map((row) => row.count));
 
   // 刷题热力图：每天记录数；「全部」时展示当前自然年，选中年份时展示该年
   const heatmapCounts = useMemo(() => countByDate(records), [records]);
@@ -123,15 +112,15 @@ export default function StatsPage() {
             </div>
           </Panel>
 
-          <Panel title="分类分布" className={styles.distPanel}>
-            {categoryRows.map(({ key, label, count }) => (
-              <div key={key} className={styles.distRow}>
-                <span className={styles.distLabel}>{label}</span>
+          <Panel title="标签分布" className={styles.distPanel}>
+            {tagRows.map(({ name, count }) => (
+              <div key={name} className={styles.distRow}>
+                <span className={styles.distLabel}>{name}</span>
                 <div className={styles.distTrack}>
                   <div
                     className={styles.distBar}
                     style={{
-                      width: scopedRecords.length > 0 ? `${(count / scopedRecords.length) * 100}%` : '0%',
+                      width: `${(count / tagMax) * 100}%`,
                       background: 'var(--color-primary)',
                     }}
                   />

@@ -16,6 +16,7 @@ import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '../data/types';
 import { problemPath } from '../config/navigation';
 import { fullDate, monthLabel } from '../utils/daily';
 import { RECORDS } from '../data/records';
+import { getAllTagNames } from '../data/tags';
 import styles from './ArchivePage.module.css';
 
 const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ label, value }));
@@ -28,6 +29,9 @@ const DIFFICULTY_OPTIONS: { label: string; value: DifficultyFilter }[] = [
   { label: DIFFICULTY_LABELS.hard, value: 'hard' },
   { label: '未标注', value: 'unknown' },
 ];
+
+/** 标签选项与首页使用同一套标签（含暂无记录的常见标签） */
+const TAG_OPTIONS = getAllTagNames().map((t) => ({ label: t, value: t }));
 
 /** 日期行内的一道题：题名进入可分享的详情页；日期和行尾箭头仍提供快速预览 */
 function ProblemItem({ record }: { record: SolveRecord }) {
@@ -114,13 +118,6 @@ export default function ArchivePage() {
           r.tags.some((t) => t.toLowerCase().includes(kw))),
     );
   }, [records, selectedCats, selectedDiffs, selectedSources, year, selectedTags, keyword]);
-
-  // 全部出现过的标签（去重排序），作为筛选下拉选项
-  const tagOptions = useMemo(() => {
-    const set = new Set<string>();
-    for (const r of records) for (const t of r.tags) set.add(t);
-    return [...set].sort((a, b) => a.localeCompare(b)).map((t) => ({ label: t, value: t }));
-  }, [records]);
 
   // 全部来源 / 年份（去重）
   const sourceOptions = useMemo(() => {
@@ -216,7 +213,7 @@ export default function ArchivePage() {
           allowClear
           prefix={<TagsOutlined />}
           placeholder="按标签筛选"
-          options={tagOptions}
+          options={TAG_OPTIONS}
           value={selectedTags}
           onChange={(v) => setSelectedTags(v as string[])}
           maxTagCount="responsive"

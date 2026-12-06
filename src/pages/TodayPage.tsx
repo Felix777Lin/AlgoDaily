@@ -7,6 +7,7 @@ import RecordCard from '../components/RecordCard';
 import Panel from '../components/common/Panel';
 import type { Category, SolveRecord } from '../data/types';
 import { RECORDS } from '../data/records';
+import { getTagStats } from '../data/tags';
 import { addDays, dayLabel, parseDate, todayKey, WEEKDAYS } from '../utils/daily';
 import styles from './TodayPage.module.css';
 
@@ -14,13 +15,15 @@ import styles from './TodayPage.module.css';
 const INITIAL_DAYS = 7;
 const LOAD_STEP = 5;
 
-/** 首页标签速览最多展示的标签数，其余引导到归档筛选 */
-const MAX_TAGS = 24;
+/** 全站统一标签：已有标签 + 常见算法/数据结构占位（计数 0） */
+const TAG_STATS = getTagStats();
 
 export default function TodayPage() {
   const navigate = useNavigate();
   const records = RECORDS;
   const today = todayKey();
+
+  const [tagsExpanded, setTagsExpanded] = useState(false);
 
   const recordsByDate = useMemo(() => {
     const map = new Map<string, SolveRecord[]>();
@@ -103,27 +106,8 @@ export default function TodayPage() {
     [navigate],
   );
 
-  // 算法标签聚合：同一题内重复标签只计一次，按使用次数降序、同次数按名称排序
-  const tagStats = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const r of records) {
-      for (const raw of new Set(r.tags)) {
-        const name = raw.trim();
-        if (!name) continue;
-        counts.set(name, (counts.get(name) ?? 0) + 1);
-      }
-    }
-    const list = [...counts.entries()]
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'));
-    return {
-      list,
-      total: list.length,
-      usage: list.reduce((sum, item) => sum + item.count, 0),
-    };
-  }, [records]);
-  const shownTags = tagStats.list.slice(0, MAX_TAGS);
-  const hiddenTagCount = tagStats.total - shownTags.length;
+  // 算法标签：使用全站统一列表（含未使用的占位标签）
+  const shownTags = TAG_STATS.list;
 
   return (
     <div>
@@ -195,39 +179,39 @@ export default function TodayPage() {
         title={
           <span className={styles.panelTitle}>
             按算法标签筛选
-            {tagStats.total > 0 && (
-              <span className={styles.panelBadge}>共 {tagStats.total} 个</span>
-            )}
+            <span className={styles.panelBadge}>共 {TAG_STATS.total} 个</span>
           </span>
         }
         className={styles.tagPanel}
       >
-        {shownTags.length === 0 ? (
-          <p className={styles.tagEmpty}>
-            题解里写上 tags 或算法标签后，这里会自动汇总，点击标签即可筛选相关题目。
-          </p>
-        ) : (
-          <>
-            <p className={styles.tagIntro}>想找某类算法？点击下方标签，即可筛选对应题目。</p>
-            <div className={styles.tagCloud}>
-              {shownTags.map(({ name, count }) => (
-                <button
-                  key={name}
-                  type="button"
-                  className={styles.tagChip}
-                  onClick={() => handleTagClick(name)}
-                >
-                  {name}
-                  <span className={styles.tagCount}>{count}</span>
-                </button>
-              ))}
-            </div>
-            <p className={styles.tagHint}>
-              累计 {tagStats.usage} 次
-              {hiddenTagCount > 0 && ` · 还有 ${hiddenTagCount} 个标签可在归档中筛选`}
-            </p>
-          </>
-        )}
+        <p className={styles.tagIntro}>想找某类算法？点击下方标签，即可筛选对应题目。</p>
+        <div
+          className={`${styles.tagCloud} ${tagsExpanded ? '' : styles.tagCloudCollapsed}`}
+        >
+          {shownTags.map(({ name, count }) => (
+            <button
+              key={name}
+              type="button"
+              className={styles.tagChip}
+              onClick={() => handleTagClick(name)}
+            >
+              {name}
+              <span className={styles.tagCount}>{count}</span>
+            </button>
+          ))}
+        </div>
+        <div className={styles.tagFooter}>
+          <Button
+            type="link"
+            size="small"
+            className={styles.tagToggle}
+            aria-expanded={tagsExpanded}
+            onClick={() => setTagsExpanded((v) => !v)}
+          >
+            {tagsExpanded ? '收起' : '展开全部'}
+          </Button>
+          <span className={styles.tagHint}>累计 {TAG_STATS.usage} 次</span>
+        </div>
       </Panel>
 
       {visibleGroups.map(({ date, list }) =>

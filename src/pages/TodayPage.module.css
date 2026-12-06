@@ -184,6 +184,26 @@
   gap: 8px 10px;
 }
 
+/* 默认只显示一行，避免标签面板过高遮挡下方题解 */
+.tagCloudCollapsed {
+  max-height: 32px;
+  overflow: hidden;
+}
+
+.tagFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 8px;
+}
+
+.tagToggle {
+  height: auto;
+  padding-inline: 0;
+}
+
 .tagChip {
   display: inline-flex;
   align-items: baseline;
@@ -220,10 +240,8 @@
   color: var(--color-text-quaternary);
 }
 
-.tagEmpty {
+.tagFooter .tagHint {
   margin: 0;
-  font-size: 13px;
-  color: var(--color-text-tertiary);
 }
 
 /* 无记录的日子：虚线框 + 弱化文字，和真实记录区分开 */
