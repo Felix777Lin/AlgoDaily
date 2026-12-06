@@ -28,7 +28,6 @@ export default function StatsPage() {
     () => (year === 'all' ? records : records.filter((r) => r.date.startsWith(year))),
     [records, year],
   );
-  const solvedCount = scopedRecords.filter((r) => r.solved).length;
   const sourceCount = new Set(scopedRecords.map((r) => r.source)).size;
   const categoryCount = new Set(scopedRecords.map((r) => r.category)).size;
 
@@ -94,7 +93,6 @@ export default function StatsPage() {
       <StatCards
         items={[
           { value: scopedRecords.length, label: '刷题总数' },
-          { value: solvedCount, label: '独立解出' },
           { value: sourceCount, label: '题目来源' },
           { value: categoryCount, label: '涉及分类' },
         ]}
