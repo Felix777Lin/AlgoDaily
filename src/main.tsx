@@ -21,7 +21,7 @@ createRoot(document.getElementById('root')!).render(
       // @ant-design/v5-patch-for-react-19（main.tsx 顶部 import）修复 React 19 下
       // antd 弹层与静态方法的兼容问题；弹层保持默认挂载到 body
     >
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
         <App />
       </BrowserRouter>
     </ConfigProvider>
