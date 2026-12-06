@@ -210,7 +210,6 @@ export default function TodayPage() {
           >
             {tagsExpanded ? '收起' : '展开全部'}
           </Button>
-          <span className={styles.tagHint}>累计 {TAG_STATS.usage} 次</span>
         </div>
       </Panel>
 

@@ -48,8 +48,6 @@ export interface TagStat {
 export interface TagStats {
   list: TagStat[];
   total: number;
-  /** 所有标签的使用次数合计 */
-  usage: number;
 }
 
 /**
@@ -74,7 +72,6 @@ export function getTagStats(records: SolveRecord[] = RECORDS): TagStats {
   return {
     list,
     total: list.length,
-    usage: list.reduce((sum, item) => sum + item.count, 0),
   };
 }
 
