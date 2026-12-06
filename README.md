@@ -19,7 +19,6 @@ src/
 └── utils/         日期与热力图工具
 scripts/sync-daily.mjs         数据同步脚本
 .github/workflows/             每日数据同步
-public/_redirects              SPA 回退规则
 ```
 
 ## 本地开发
@@ -83,7 +82,7 @@ category: dp
 
 线上地址：**https://acmloj.dpdns.org**（Cloudflare Pages 项目 `algodaily`）
 
-Cloudflare Pages：Connect to Git → 选择本仓库；Framework preset 选 Vite，构建命令 `pnpm build`，输出目录 `dist`，环境变量 `NODE_VERSION=22`。`public/_redirects` 已配置 SPA 回退，直接访问 `/archive`、`/lists`、`/stats`、`/problem/:id` 不会 404。推送后自动构建发布。
+Cloudflare Pages：Connect to Git → 选择本仓库；Framework preset 选 Vite，构建命令 `pnpm build`，输出目录 `dist`，环境变量 `NODE_VERSION=22`。Pages 在不存在 `404.html` 时会对未匹配路径回退到 `index.html`，直接访问 `/archive`、`/lists`、`/stats`、`/problem/:id` 不会 404，无需 `_redirects`。推送后自动构建发布。
 
 ## 页面
 
