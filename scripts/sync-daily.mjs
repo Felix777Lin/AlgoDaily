@@ -232,6 +232,50 @@ function containsToken(text, token) {
   return new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`, 'i').test(text);
 }
 
+/** 严格校验 YYYY-MM-DD：不存在的日期（如 2026-02-30）返回 false */
+function isValidDateKey(key) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const [y, m, d] = key.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+/**
+ * 校验生成的站内数据：任何一项不合法都直接抛错，
+ * 工作流因此失败且不会提交，避免坏数据把线上页面弄空白。
+ */
+function validateGenerated(records, lists) {
+  const problems = [];
+  const recordIds = new Set();
+  for (const record of records) {
+    if (!record.id) problems.push('存在缺少 id 的记录');
+    else if (recordIds.has(record.id)) problems.push(`记录 id 重复：${record.id}`);
+    recordIds.add(record.id);
+    if (!isValidDateKey(record.date)) problems.push(`日期非法：${record.id} → ${record.date}`);
+    if (!record.title?.trim()) problems.push(`缺少题名：${record.id}`);
+    if (!record.source?.trim()) problems.push(`缺少来源：${record.id}`);
+    if (!CATEGORIES.has(record.category)) problems.push(`分类非法：${record.id} → ${record.category}`);
+    if (!Array.isArray(record.tags)) problems.push(`标签格式非法：${record.id}`);
+    if (record.url && !/^https?:\/\/\S+$/.test(record.url)) {
+      problems.push(`原题链接非法：${record.id} → ${record.url}`);
+    }
+  }
+  const listIds = new Set();
+  for (const list of lists) {
+    if (!list.id) problems.push('存在缺少 id 的题单');
+    else if (listIds.has(list.id)) problems.push(`题单 id 重复：${list.id}`);
+    listIds.add(list.id);
+    if (!list.title?.trim()) problems.push(`题单缺少标题：${list.id}`);
+    if (!list.content?.trim()) problems.push(`题单正文为空：${list.id}`);
+  }
+  if (problems.length > 0) {
+    console.error(`[sync] 数据校验失败，共 ${problems.length} 处：`);
+    for (const problem of problems) console.error(`  - ${problem}`);
+    throw new Error('生成数据校验未通过，已终止（不会提交坏数据）');
+  }
+  console.log('[sync] 数据校验通过');
+}
+
 function main() {
   ensureRepo();
 
@@ -370,20 +414,6 @@ function main() {
 
   records.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
-  fs.mkdirSync(path.dirname(OUT_DATA), { recursive: true });
-  const source = `// 本文件由 scripts/sync-daily.mjs 自动生成，请勿手动修改。\n// 数据来源：${REPO_URL}（${REPO_BRANCH} 分支）Daily_Problems\nimport type { SolveRecord } from '../types';\n\nexport const DAILY_RECORDS: SolveRecord[] = ${JSON.stringify(records, null, 2)};\n`;
-  fs.writeFileSync(OUT_DATA, source, 'utf8');
-
-  // 题解分片：清掉旧月份后按月输出，前端打开题解时再按需加载
-  fs.rmSync(NOTES_DIR, { recursive: true, force: true });
-  fs.mkdirSync(NOTES_DIR, { recursive: true });
-  let noteCount = 0;
-  for (const [month, monthNotes] of [...notesByMonth.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-    const content = `// 本文件由 scripts/sync-daily.mjs 自动生成，请勿手动修改。\n// ${month} 题解，打开该月任意题解时按需加载\nexport const NOTES: Record<string, string> = ${JSON.stringify(Object.fromEntries(monthNotes), null, 2)};\n`;
-    fs.writeFileSync(path.join(NOTES_DIR, `${month}.ts`), content, 'utf8');
-    noteCount += monthNotes.size;
-  }
-
   // 题单：数据源仓库 题单/<专题>/<专题>.md，按专题文件夹聚合
   const lists = [];
   const usedListIds = new Set();
@@ -403,6 +433,23 @@ function main() {
     lists.push({ id, title, content });
   }
   lists.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+
+  // 先整体校验，再落盘：校验失败时一个文件都不会写
+  validateGenerated(records, lists);
+
+  fs.mkdirSync(path.dirname(OUT_DATA), { recursive: true });
+  const source = `// 本文件由 scripts/sync-daily.mjs 自动生成，请勿手动修改。\n// 数据来源：${REPO_URL}（${REPO_BRANCH} 分支）Daily_Problems\nimport type { SolveRecord } from '../types';\n\nexport const DAILY_RECORDS: SolveRecord[] = ${JSON.stringify(records, null, 2)};\n`;
+  fs.writeFileSync(OUT_DATA, source, 'utf8');
+
+  // 题解分片：清掉旧月份后按月输出，前端打开题解时再按需加载
+  fs.rmSync(NOTES_DIR, { recursive: true, force: true });
+  fs.mkdirSync(NOTES_DIR, { recursive: true });
+  let noteCount = 0;
+  for (const [month, monthNotes] of [...notesByMonth.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const content = `// 本文件由 scripts/sync-daily.mjs 自动生成，请勿手动修改。\n// ${month} 题解，打开该月任意题解时按需加载\nexport const NOTES: Record<string, string> = ${JSON.stringify(Object.fromEntries(monthNotes), null, 2)};\n`;
+    fs.writeFileSync(path.join(NOTES_DIR, `${month}.ts`), content, 'utf8');
+    noteCount += monthNotes.size;
+  }
 
   fs.mkdirSync(path.dirname(OUT_LISTS), { recursive: true });
   fs.writeFileSync(

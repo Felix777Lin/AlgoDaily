@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: sync-daily
@@ -30,7 +31,20 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm sync:daily
+      # 同步脚本内置数据校验：日期、题号、分类、链接、题单等不合法会直接失败
+      - name: Sync and validate data
+        run: |
+          for attempt in 1 2; do
+            if pnpm sync:daily; then
+              exit 0
+            fi
+            if [ "$attempt" = "2" ]; then
+              echo "::error::数据同步连续两次失败"
+              exit 1
+            fi
+            echo "::warning::数据同步失败，10 秒后自动重试一次"
+            sleep 10
+          done
 
       - name: Commit generated data
         run: |
@@ -43,3 +57,38 @@ jobs:
           git add src/data/generated
           git commit -m "chore: sync daily problems"
           git push origin HEAD:${{ github.ref_name }}
+
+      # 同步恢复正常后，自动关闭之前由失败告警创建的 Issue
+      - name: Close previous failure issues
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "数据同步失败 in:title" --json number --jq '.[].number' |
+          while read -r number; do
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" \
+              --comment "本次同步已恢复正常，自动关闭。"
+          done
+
+  # 同步失败时开 Issue 提醒；已有未关闭的告警则追加评论，避免刷屏
+  notify-failure:
+    needs: sync
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or update failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="数据同步失败（$(date -u +%Y-%m-%d)）"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          BODY=$(printf '每日数据同步任务失败。\n\n- 运行日志：%s\n- 时间：%s\n\n排查数据仓库后，可在 Actions 页面手动 Run workflow 重新同步。' \
+            "$RUN_URL" "$(date -u '+%Y-%m-%d %H:%M UTC')")
+          EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "数据同步失败 in:title" --json number --jq '.[0].number')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$GITHUB_REPOSITORY" --body "$BODY"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"
+          fi
