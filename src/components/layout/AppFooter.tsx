@@ -35,8 +35,11 @@ export default function AppFooter() {
         <div className={styles.meta}>
           <span>© {year} Felix777Lin. All rights reserved.</span>
           {latestDate && <span>数据更新于 {latestDate}</span>}
-          <span>题目与题面版权归原平台所有，本站仅记录个人题解。</span>
         </div>
+
+        <p className={styles.notice}>
+          题目与题面版权归原平台所有，本站仅记录个人题解。
+        </p>
       </div>
     </footer>
   );
