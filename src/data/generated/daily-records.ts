@@ -4,6 +4,49 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261207-148A",
+    "title": "Insomnia cure",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/148/A",
+    "category": "other",
+    "tags": [
+      "模拟"
+    ],
+    "date": "2026-12-07",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
+    "id": "daily-20261207-510A",
+    "title": "Fox And Snake",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/510/A",
+    "category": "other",
+    "tags": [
+      "模拟",
+      "构造"
+    ],
+    "date": "2026-12-07",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
+    "id": "daily-20261207-785A",
+    "title": "Anton and Polyhedrons",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/785/A",
+    "category": "other",
+    "tags": [
+      "模拟"
+    ],
+    "date": "2026-12-07",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261206-144A",
     "title": "Arrival of the General",
     "source": "Codeforces",
