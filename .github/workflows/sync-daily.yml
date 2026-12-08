@@ -4,6 +4,9 @@ on:
   schedule:
     # 每天 00:00（Asia/Shanghai）检查一次数据源仓库（UTC 16:00）
     - cron: '0 16 * * *'
+    # 备援：每天 12:00（Asia/Shanghai）再检查一次，防止主任务被 GitHub 延迟或跳过
+    # 无数据变化时脚本不会产生提交，重复运行无副作用
+    - cron: '0 4 * * *'
   workflow_dispatch:
 
 permissions:
