@@ -25,49 +25,6 @@
   margin-top: 4px;
 }
 
-/* 锚点跳转时避开吸顶导航 */
-.note h2,
-.note h3 {
-  scroll-margin-top: 84px;
-}
-
-/* ===== 目录（默认折叠，避免遮挡正文） ===== */
-.toc {
-  margin: 0 0 16px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-fill-quaternary);
-  font-size: 13px;
-}
-
-.tocSummary {
-  color: var(--color-text-secondary);
-  font-weight: 500;
-  cursor: pointer;
-  user-select: none;
-}
-
-.note .tocList {
-  display: grid;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding-left: 20px;
-}
-
-.tocList a {
-  color: var(--color-text-tertiary);
-}
-
-.tocList a:hover {
-  color: var(--color-primary);
-}
-
-.tocSub {
-  margin-left: 14px;
-  list-style: circle;
-}
-
 /* ===== 代码块与复制按钮 ===== */
 .codeBlock {
   position: relative;

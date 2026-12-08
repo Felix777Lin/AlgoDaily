@@ -1,4 +1,4 @@
-/** 统一 Markdown 渲染：解题笔记 + KaTeX 公式 + 代码高亮 + 目录 + 复制代码 */
+/** 统一 Markdown 渲染：解题笔记 + KaTeX 公式 + 代码高亮 + 复制代码 */
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components, type Options } from 'react-markdown';
 import { CheckOutlined, CopyOutlined } from '@ant-design/icons';
@@ -17,12 +17,6 @@ import styles from './Markdown.module.css';
 
 interface Props {
   content: string;
-}
-
-interface TocItem {
-  id: string;
-  level: number;
-  text: string;
 }
 
 // 只注册笔记中常见的 5 种语言，替换 lowlight 默认的 35+ 种 common 语言集
@@ -71,49 +65,15 @@ const COMPONENTS: Components = {
 };
 
 function Markdown({ content }: Props) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [toc, setToc] = useState<TocItem[]>([]);
-
-  // 渲染完成后扫描 h2/h3 生成目录，并补齐锚点 id
-  useEffect(() => {
-    const root = contentRef.current;
-    if (!root) return;
-    const items = [...root.querySelectorAll<HTMLElement>('h2, h3')]
-      .map((heading, index) => {
-        if (!heading.id) heading.id = `note-heading-${index + 1}`;
-        return {
-          id: heading.id,
-          level: Number(heading.tagName.slice(1)),
-          text: heading.textContent?.trim() ?? '',
-        };
-      })
-      .filter((item) => item.text);
-    setToc(items);
-  }, [content]);
-
   return (
     <div className={styles.note}>
-      {toc.length >= 2 && (
-        <details className={styles.toc}>
-          <summary className={styles.tocSummary}>目录 · {toc.length} 节</summary>
-          <ol className={styles.tocList}>
-            {toc.map((item) => (
-              <li key={item.id} className={item.level === 3 ? styles.tocSub : undefined}>
-                <a href={`#${item.id}`}>{item.text}</a>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
-      <div ref={contentRef}>
-        <ReactMarkdown
-          remarkPlugins={REMARK_PLUGINS}
-          rehypePlugins={REHYPE_PLUGINS}
-          components={COMPONENTS}
-        >
-          {content}
-        </ReactMarkdown>
-      </div>
+      <ReactMarkdown
+        remarkPlugins={REMARK_PLUGINS}
+        rehypePlugins={REHYPE_PLUGINS}
+        components={COMPONENTS}
+      >
+        {content}
+      </ReactMarkdown>
     </div>
   );
 }
