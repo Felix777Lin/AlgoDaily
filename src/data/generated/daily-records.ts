@@ -4,6 +4,20 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261208-1352A",
+    "title": "Sum of Round Numbers",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/1352/A",
+    "category": "other",
+    "tags": [
+      "模拟"
+    ],
+    "date": "2026-12-08",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261207-148A",
     "title": "Insomnia cure",
     "source": "Codeforces",
