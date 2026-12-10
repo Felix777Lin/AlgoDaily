@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Empty, Input, Modal } from 'antd';
 import type { InputRef } from 'antd';
@@ -6,7 +6,9 @@ import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import DifficultyTag from './common/DifficultyTag';
 import { RECORDS } from '../data/records';
-import { problemPath } from '../config/navigation';
+import { PROBLEM_LISTS } from '../data/generated/problem-lists';
+import { getAllTagNames } from '../data/tags';
+import { listPath, problemPath } from '../config/navigation';
 import type { SolveRecord } from '../data/types';
 import { fullDate } from '../utils/daily';
 import styles from './SearchPalette.module.css';
@@ -16,7 +18,16 @@ interface Props {
   onClose: () => void;
 }
 
-const MAX_RESULTS = 8;
+/** 搜索结果：题目、标签、题单三类，按顺序分组展示 */
+type SearchItem =
+  | { kind: 'problem'; key: string; record: SolveRecord }
+  | { kind: 'tag'; key: string; tag: string }
+  | { kind: 'list'; key: string; id: string; title: string };
+
+const GROUP_LABELS = { problem: '题目', tag: '标签', list: '题单' } as const;
+const MAX_PROBLEMS = 6;
+const MAX_TAGS = 6;
+const MAX_LISTS = 4;
 
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -77,34 +88,49 @@ export default function SearchPalette({ open, onClose }: Props) {
     return () => window.clearTimeout(timer);
   }, [open]);
 
-  const results = useMemo(() => {
+  const items = useMemo<SearchItem[]>(() => {
     const q = keyword.trim().toLowerCase();
     if (!q) return [];
-    return RECORDS.map((record) => ({ record, score: scoreRecord(record, q) }))
+    const problems: SearchItem[] = RECORDS.map((record) => ({
+      record,
+      score: scoreRecord(record, q),
+    }))
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score || (a.record.date < b.record.date ? 1 : -1))
-      .slice(0, MAX_RESULTS)
-      .map((item) => item.record);
+      .slice(0, MAX_PROBLEMS)
+      .map(({ record }) => ({ kind: 'problem', key: `p-${record.id}`, record }));
+    const tags: SearchItem[] = getAllTagNames()
+      .filter((tag) => tag.toLowerCase().includes(q))
+      .slice(0, MAX_TAGS)
+      .map((tag) => ({ kind: 'tag', key: `t-${tag}`, tag }));
+    const lists: SearchItem[] = PROBLEM_LISTS.filter((list) =>
+      list.title.toLowerCase().includes(q),
+    )
+      .slice(0, MAX_LISTS)
+      .map((list) => ({ kind: 'list', key: `l-${list.id}`, id: list.id, title: list.title }));
+    return [...problems, ...tags, ...lists];
   }, [keyword]);
 
   // 结果变化后高亮项回到第一条
-  useEffect(() => setActive(0), [results]);
+  useEffect(() => setActive(0), [items]);
 
-  const openRecord = (record: SolveRecord) => {
+  const openItem = (item: SearchItem) => {
     onClose();
-    navigate(problemPath(record.id));
+    if (item.kind === 'problem') navigate(problemPath(item.record.id));
+    else if (item.kind === 'tag') navigate(`/archive?tag=${encodeURIComponent(item.tag)}`);
+    else navigate(listPath(item.id));
   };
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setActive((i) => Math.min(i + 1, results.length - 1));
+      setActive((i) => Math.min(i + 1, items.length - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
-    } else if (e.key === 'Enter' && results[active]) {
+    } else if (e.key === 'Enter' && items[active]) {
       e.preventDefault();
-      openRecord(results[active]);
+      openItem(items[active]);
     }
   };
 
@@ -124,7 +150,7 @@ export default function SearchPalette({ open, onClose }: Props) {
           size="large"
           allowClear
           prefix={<SearchOutlined />}
-          placeholder="搜索题名 / 题号 / 来源 / 标签"
+          placeholder="搜索题名 / 题号 / 来源 / 标签 / 题单"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           onKeyDown={onKeyDown}
@@ -142,28 +168,53 @@ export default function SearchPalette({ open, onClose }: Props) {
       <div className={styles.results}>
         {keyword.trim() === '' ? (
           <div className={styles.hint}>输入关键词开始搜索</div>
-        ) : results.length === 0 ? (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="没有匹配的题目" />
+        ) : items.length === 0 ? (
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description="没有匹配的题目、标签或题单"
+          />
         ) : (
-          results.map((record, index) => (
-            <button
-              key={record.id}
-              type="button"
-              className={index === active ? `${styles.item} ${styles.active}` : styles.item}
-              onMouseEnter={() => setActive(index)}
-              onClick={() => openRecord(record)}
-            >
-              <span className={styles.itemTitle}>
-                <Highlight text={record.title} keyword={keyword} />
-              </span>
-              <span className={styles.itemMeta}>
-                <Highlight
-                  text={`${fullDate(record.date)} · ${record.source}`}
-                  keyword={keyword}
-                />
-              </span>
-              <DifficultyTag record={record} size="sm" />
-            </button>
+          items.map((item, index) => (
+            <Fragment key={item.key}>
+              {(index === 0 || items[index - 1].kind !== item.kind) && (
+                <div className={styles.groupTitle}>{GROUP_LABELS[item.kind]}</div>
+              )}
+              <button
+                type="button"
+                className={index === active ? `${styles.item} ${styles.active}` : styles.item}
+                onMouseEnter={() => setActive(index)}
+                onClick={() => openItem(item)}
+              >
+                {item.kind === 'problem' ? (
+                  <>
+                    <span className={styles.itemTitle}>
+                      <Highlight text={item.record.title} keyword={keyword} />
+                    </span>
+                    <span className={styles.itemMeta}>
+                      <Highlight
+                        text={`${fullDate(item.record.date)} · ${item.record.source}`}
+                        keyword={keyword}
+                      />
+                    </span>
+                    <DifficultyTag record={item.record} size="sm" />
+                  </>
+                ) : item.kind === 'tag' ? (
+                  <>
+                    <span className={styles.itemTitle}>
+                      # <Highlight text={item.tag} keyword={keyword} />
+                    </span>
+                    <span className={styles.itemMeta}>按标签筛选</span>
+                  </>
+                ) : (
+                  <>
+                    <span className={styles.itemTitle}>
+                      <Highlight text={item.title} keyword={keyword} />
+                    </span>
+                    <span className={styles.itemMeta}>题单</span>
+                  </>
+                )}
+              </button>
+            </Fragment>
           ))
         )}
       </div>

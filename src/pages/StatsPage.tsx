@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Empty, Segmented } from 'antd';
+import { Segmented } from 'antd';
 import Heatmap from '../components/Heatmap';
+import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import StatCards from '../components/common/StatCards';
 import Panel from '../components/common/Panel';
@@ -97,7 +98,10 @@ export default function StatsPage() {
       />
 
       {records.length === 0 ? (
-        <Empty description="还没有数据，添加刷题记录后这里会自动统计" className={styles.empty} />
+        <EmptyState
+          title="还没有统计数据"
+          description="添加刷题记录后，这里会自动生成热力图与趋势。"
+        />
       ) : (
         <>
           <Panel title={year === 'all' ? '年度刷题趋势' : `${year} 年月度刷题趋势`} className={styles.trendPanel}>

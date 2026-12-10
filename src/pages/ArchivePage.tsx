@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Drawer, Empty, Input, Select } from 'antd';
+import { Button, Drawer, Input, Select } from 'antd';
 import {
   AppstoreOutlined,
   BookOutlined,
@@ -10,6 +10,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom';
 import NoteContent from '../components/NoteContent';
 import DifficultyTag from '../components/common/DifficultyTag';
+import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import type { Category, Difficulty, SolveRecord } from '../data/types';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '../data/types';
@@ -253,13 +254,16 @@ export default function ArchivePage() {
       </div>
 
       {monthGroups.length === 0 ? (
-        <Empty
+        <EmptyState
+          title={records.length === 0 ? '还没有归档记录' : '没有符合条件的记录'}
           description={
             records.length === 0
-              ? '还没有归档记录，添加刷题记录后这里会自动出现'
-              : '没有符合筛选条件的记录，换个条件试试'
+              ? '添加刷题记录后，这里会按月份自动归档。'
+              : '当前筛选条件没有匹配的题目，可以清除筛选重新查看。'
           }
-          className={styles.empty}
+          action={
+            hasFilters ? <Button onClick={clearFilters}>清除筛选</Button> : undefined
+          }
         />
       ) : (
         monthGroups.map(({ month, count, days }) => (

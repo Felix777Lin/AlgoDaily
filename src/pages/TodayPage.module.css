@@ -83,12 +83,15 @@
   gap: 3px;
   padding: 10px 12px;
   border-radius: 10px;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .recentDay:hover {
   border-color: var(--color-primary-border);
   background: var(--color-primary-bg);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
 }
 
 .recentDay:focus-visible {
@@ -234,15 +237,21 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  overflow: hidden;
+  /* clip 不会生成滚动容器，组头 sticky 才能相对视口吸顶 */
+  overflow: clip;
 }
 
-/* 组头：日期 + 题数 */
+/* 组头：日期 + 题数；滚动时吸在导航栏下方 */
 .dayHead {
+  position: sticky;
+  top: 64px;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 14px 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-container);
 }
 
 .dayName {

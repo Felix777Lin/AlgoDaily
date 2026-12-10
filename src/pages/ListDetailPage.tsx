@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { Button, Empty } from 'antd';
+import { Button } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import LazyMarkdown from '../components/LazyMarkdown';
+import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import Panel from '../components/common/Panel';
 import { PROBLEM_LISTS } from '../data/generated/problem-lists';
-import styles from './ListDetailPage.module.css';
 
 /** 单个题单文档：路由 /lists/:id，对应数据源仓库 题单/<专题>/<专题>.md */
 export default function ListDetailPage() {
@@ -28,11 +28,15 @@ export default function ListDetailPage() {
     return (
       <div>
         <PageHeader title="题单" />
-        <Empty className={styles.empty} description="题单不存在或已被移除">
-          <Button type="primary" onClick={() => navigate('/lists')}>
-            返回题单列表
-          </Button>
-        </Empty>
+        <EmptyState
+          title="题单不存在或已被移除"
+          description="这个题单可能已改名，回到列表看看其他专题。"
+          action={
+            <Button type="primary" onClick={() => navigate('/lists')}>
+              返回题单列表
+            </Button>
+          }
+        />
       </div>
     );
   }

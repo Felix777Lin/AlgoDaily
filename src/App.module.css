@@ -3,10 +3,9 @@
   background: var(--color-bg-layout);
 }
 
-.routeLoading {
-  margin-top: 120px;
-  display: flex;
-  justify-content: center;
+/* 路由懒加载骨架屏：保持页面结构，避免大块空白 */
+.routeSkeleton {
+  padding-top: 8px;
 }
 
 .content {

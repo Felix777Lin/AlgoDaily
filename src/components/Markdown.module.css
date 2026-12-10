@@ -1,19 +1,21 @@
 /* ===== 笔记变体 ===== */
 .note {
-  font-size: 14px;
+  /* 正文阅读列宽：宽屏下不铺满卡片，控制在约 50 个汉字宽度 */
+  max-width: 820px;
+  font-size: 15px;
   color: var(--color-text);
 }
 
 .note p {
-  margin: 8px 0;
-  line-height: 1.85;
+  margin: 10px 0;
+  line-height: 1.8;
 }
 
 .note h1,
 .note h2,
 .note h3 {
-  margin: 18px 0 10px;
-  font-size: 15px;
+  margin: 20px 0 10px;
+  font-size: 16px;
   font-weight: 600;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--color-border);
@@ -33,6 +35,36 @@
 
 .codeBlock pre {
   margin: 0;
+}
+
+/* 左上角语言标签：不拦截点击，允许文字覆盖在代码上 */
+.langLabel {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 1;
+  padding: 0 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-container);
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  pointer-events: none;
+}
+
+/* 代码横向溢出时右缘渐隐，提示可以左右滚动 */
+.overflow::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 40px;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(to right, transparent, var(--color-code-bg));
+  pointer-events: none;
 }
 
 .copyButton {

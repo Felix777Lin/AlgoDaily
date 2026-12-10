@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Layout, Spin } from 'antd';
+import { Layout, Skeleton } from 'antd';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import AppHeader from './components/layout/AppHeader';
 import AppFooter from './components/layout/AppFooter';
+import ErrorBoundary from './components/common/ErrorBoundary';
 import { NAV_ITEMS } from './config/navigation';
 import styles from './App.module.css';
 
@@ -33,23 +34,25 @@ export default function App() {
       <AppHeader />
       <Content className={styles.content}>
         <div className={styles.container}>
-          <Suspense
-            fallback={
-              <div className={styles.routeLoading}>
-                <Spin size="large" />
-              </div>
-            }
-          >
-            <Routes>
-              <Route path="/" element={<TodayPage />} />
-              <Route path="/archive" element={<ArchivePage />} />
-              <Route path="/lists" element={<ListsPage />} />
-              <Route path="/lists/:id" element={<ListDetailPage />} />
-              <Route path="/stats" element={<StatsPage />} />
-              <Route path="/problem/:id" element={<ProblemDetailPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
+          <ErrorBoundary key={pathname}>
+            <Suspense
+              fallback={
+                <div className={styles.routeSkeleton}>
+                  <Skeleton active title={{ width: 180 }} paragraph={{ rows: 6 }} />
+                </div>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<TodayPage />} />
+                <Route path="/archive" element={<ArchivePage />} />
+                <Route path="/lists" element={<ListsPage />} />
+                <Route path="/lists/:id" element={<ListDetailPage />} />
+                <Route path="/stats" element={<StatsPage />} />
+                <Route path="/problem/:id" element={<ProblemDetailPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </Content>
       <AppFooter />

@@ -1,18 +1,54 @@
-.breadcrumb {
+/* 题解顶部信息条：滚动后吸在导航栏下方，保留返回入口与题目上下文 */
+.stickyBar {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
-  color: var(--color-text-quaternary);
-  font-size: 13px;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  background: var(--color-bg-container);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+  font-size: 12px;
 }
 
-.breadcrumb a {
+.stickyBack {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--color-text-tertiary);
 }
 
-.breadcrumb a:hover {
+.stickyBack:hover {
   color: var(--color-primary);
+}
+
+.stickyTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stickyMeta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stickyMeta :global(.ant-tag) {
+  margin-inline-end: 0;
 }
 
 .meta {
@@ -141,11 +177,12 @@
   font-size: 11px;
 }
 
-.empty {
-  margin-top: 80px;
-}
-
 @media (max-width: 640px) {
+  /* 窄屏优先保留题目与难度，日期让位 */
+  .stickyMeta span:last-child {
+    display: none;
+  }
+
   .pager {
     grid-template-columns: 1fr;
   }

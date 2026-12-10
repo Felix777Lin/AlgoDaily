@@ -1,6 +1,6 @@
-import { Empty } from 'antd';
 import { RightOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import { PROBLEM_LISTS } from '../data/generated/problem-lists';
 import { listPath } from '../config/navigation';
@@ -22,9 +22,9 @@ export default function ListsPage() {
       />
 
       {PROBLEM_LISTS.length === 0 ? (
-        <Empty
-          className={styles.empty}
-          description="还没有题单，向数据仓库推送 题单 目录后这里会自动出现"
+        <EmptyState
+          title="还没有题单"
+          description="向数据仓库推送 题单 目录后，这里会按专题自动出现。"
         />
       ) : (
         <div className={styles.grid}>

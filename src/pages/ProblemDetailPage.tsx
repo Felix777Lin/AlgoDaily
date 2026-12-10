@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Button, Empty, Tag } from 'antd';
+import { Button, Tag } from 'antd';
 import {
   ArrowLeftOutlined,
   ArrowRightOutlined,
@@ -9,6 +9,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import NoteContent from '../components/NoteContent';
 import DifficultyTag from '../components/common/DifficultyTag';
+import EmptyState from '../components/common/EmptyState';
 import PageHeader from '../components/common/PageHeader';
 import Panel from '../components/common/Panel';
 import { problemPath } from '../config/navigation';
@@ -49,23 +50,30 @@ export default function ProblemDetailPage() {
   if (!record) {
     return (
       <div>
-        <Empty className={styles.empty} description="题目不存在或已被移除">
-          <Link to="/archive">
-            <Button type="primary">返回归档</Button>
-          </Link>
-        </Empty>
+        <EmptyState
+          title="题目不存在或已被移除"
+          description="可以回到归档页，按日期或标签重新查找。"
+          action={
+            <Link to="/archive">
+              <Button type="primary">返回归档</Button>
+            </Link>
+          }
+        />
       </div>
     );
   }
 
   return (
     <div>
-      <div className={styles.breadcrumb}>
-        <Link to="/archive">
+      <div className={styles.stickyBar}>
+        <Link className={styles.stickyBack} to="/archive">
           <ArrowLeftOutlined /> 返回归档
         </Link>
-        <span aria-hidden="true">/</span>
-        <span>题解详情</span>
+        <span className={styles.stickyTitle}>{record.title}</span>
+        <span className={styles.stickyMeta}>
+          <DifficultyTag record={record} size="sm" />
+          <span>{record.date}</span>
+        </span>
       </div>
 
       <PageHeader
