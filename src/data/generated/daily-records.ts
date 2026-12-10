@@ -4,6 +4,21 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261210-1899A",
+    "title": "Game with Integers",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/1899/A",
+    "category": "other",
+    "tags": [
+      "模拟",
+      "博弈论"
+    ],
+    "date": "2026-12-10",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261209-1335A",
     "title": "Candies and Two Sisters",
     "source": "Codeforces",
