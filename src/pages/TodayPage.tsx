@@ -11,7 +11,7 @@ import { getTagStats } from '../data/tags';
 import { addDays, dayLabel, parseDate, todayKey, WEEKDAYS } from '../utils/daily';
 import styles from './TodayPage.module.css';
 
-/** 无限滚动：初始加载的天数与每次触底增量（按自然日计，包含无记录的日子） */
+/** 无限滚动：初始加载的天数与每次触底增量（只按有记录的日子计） */
 const INITIAL_DAYS = 7;
 const LOAD_STEP = 5;
 
@@ -35,29 +35,22 @@ export default function TodayPage() {
     return map;
   }, [records]);
 
-  // 从最早记录日到今天的所有自然日；没有记录的日子也保留，用来展示偷懒提示
-  const dayGroups = useMemo(() => {
-    const dates = [...recordsByDate.keys()].sort();
-    const earliest = dates[0] ?? today;
-    const latest = dates[dates.length - 1] ?? today;
-    const start = latest > today ? latest : today;
-    const end = earliest < today ? earliest : today;
+  // 只展示有记录的日子，没有记录的日子直接跳过
+  const dayGroups = useMemo(
+    () =>
+      [...recordsByDate.entries()]
+        .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+        .map(([date, list]) => ({ date, list })),
+    [recordsByDate],
+  );
 
-    const groups: { date: string; list: SolveRecord[] }[] = [];
-    for (let cursor = start; cursor >= end; cursor = addDays(cursor, -1)) {
-      groups.push({ date: cursor, list: recordsByDate.get(cursor) ?? [] });
-    }
-    return groups;
-  }, [recordsByDate, today]);
-
-  // 数据概览与最近 7 天速览（固定 7 天，包含无记录的日子）
+  // 最近 7 天速览：同样只展示有记录的日子
   const recordedDays = useMemo(() => recordsByDate.size, [recordsByDate]);
   const recentDays = useMemo(
     () =>
-      Array.from({ length: 7 }, (_, i) => {
-        const date = addDays(today, -i);
-        return { date, list: recordsByDate.get(date) ?? [] };
-      }),
+      Array.from({ length: 7 }, (_, i) => addDays(today, -i))
+        .map((date) => ({ date, list: recordsByDate.get(date) ?? [] }))
+        .filter(({ list }) => list.length > 0),
     [recordsByDate, today],
   );
 
@@ -137,7 +130,7 @@ export default function TodayPage() {
         </div>
       </header>
 
-      {records.length > 0 && (
+      {recentDays.length > 0 && (
         <section className={styles.recentStrip} aria-label="最近刷题速览">
           <div className={styles.recentHead}>
             <CalendarOutlined aria-hidden="true" />
@@ -146,19 +139,13 @@ export default function TodayPage() {
           <div className={styles.recentDays}>
             {recentDays.map(({ date, list }) => {
               const d = parseDate(date);
-              const count = list.length;
               return (
                 <button
                   key={date}
                   type="button"
-                  className={[
-                    styles.recentDay,
-                    count === 0 ? styles.recentDayEmpty : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  className={styles.recentDay}
                   onClick={() => scrollToDay(date)}
-                  aria-label={`${d.getMonth() + 1}月${d.getDate()}日，${count} 题`}
+                  aria-label={`${d.getMonth() + 1}月${d.getDate()}日，${list.length} 题`}
                 >
                   <span className={styles.recentDate}>
                     {d.getMonth() + 1}/{d.getDate()}
@@ -166,7 +153,7 @@ export default function TodayPage() {
                   <span className={styles.recentWeek}>
                     {`周${WEEKDAYS[d.getDay()]}`}
                   </span>
-                  <span className={styles.recentCount}>{count} 题</span>
+                  <span className={styles.recentCount}>{list.length} 题</span>
                 </button>
               );
             })}
@@ -213,47 +200,31 @@ export default function TodayPage() {
         </div>
       </Panel>
 
-      {visibleGroups.map(({ date, list }) =>
-        list.length === 0 ? (
-          <div
-            key={date}
-            id={`day-${date}`}
-            className={`${styles.dayAnchor} ${styles.restDay}`}
-          >
-            <div className={styles.dayHead}>
-              <span className={styles.dayName}>
-                {dayLabel(date)}
-              </span>
-              <span className={styles.dayCount}>0 题</span>
-            </div>
-            <p className={styles.restText}>啊哦，这一天偷懒了！！！</p>
+      {visibleGroups.map(({ date, list }) => (
+        <div
+          key={date}
+          id={`day-${date}`}
+          className={`${styles.dayAnchor} ${styles.dayGroup}`}
+        >
+          <div className={styles.dayHead}>
+            <span className={styles.dayName}>
+              {dayLabel(date)}
+            </span>
+            <span className={styles.dayCount}>{list.length} 题</span>
           </div>
-        ) : (
-          <div
-            key={date}
-            id={`day-${date}`}
-            className={`${styles.dayAnchor} ${styles.dayGroup}`}
-          >
-            <div className={styles.dayHead}>
-              <span className={styles.dayName}>
-                {dayLabel(date)}
-              </span>
-              <span className={styles.dayCount}>{list.length} 题</span>
-            </div>
-            <div className={styles.list}>
-              {list.map((r) => (
-                <RecordCard
-                  key={r.id}
-                  record={r}
-                  flat
-                  onCategoryClick={handleCategoryClick}
-                  onTagClick={handleTagClick}
-                />
-              ))}
-            </div>
+          <div className={styles.list}>
+            {list.map((r) => (
+              <RecordCard
+                key={r.id}
+                record={r}
+                flat
+                onCategoryClick={handleCategoryClick}
+                onTagClick={handleTagClick}
+              />
+            ))}
           </div>
-        ),
-      )}
+        </div>
+      ))}
 
       {/* 无限滚动：触底哨兵 + 底部结束语 */}
       {hasMore && <div ref={sentinelRef} className={styles.sentinel}><Spin /></div>}
