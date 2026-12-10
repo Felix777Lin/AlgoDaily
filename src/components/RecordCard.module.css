@@ -89,3 +89,10 @@ a.titleLink:focus {
   font-weight: 500;
   color: var(--color-text-secondary);
 }
+
+/* 题解占位：接近视口后才真正渲染 Markdown */
+.notePending {
+  padding: 14px 0;
+  font-size: 12px;
+  color: var(--color-text-quaternary);
+}

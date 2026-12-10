@@ -11,9 +11,9 @@ import { getTagStats } from '../data/tags';
 import { addDays, dayLabel, parseDate, todayKey, WEEKDAYS } from '../utils/daily';
 import styles from './TodayPage.module.css';
 
-/** 无限滚动：初始加载的天数与每次触底增量（只按有记录的日子计） */
-const INITIAL_DAYS = 7;
-const LOAD_STEP = 5;
+/** 无限滚动：首屏先渲染最近 3 天，触底再追加 2 天（只按有记录的日子计） */
+const INITIAL_DAYS = 3;
+const LOAD_STEP = 2;
 
 /** 全站统一标签：已有标签 + 常见算法/数据结构占位（计数 0） */
 const TAG_STATS = getTagStats();

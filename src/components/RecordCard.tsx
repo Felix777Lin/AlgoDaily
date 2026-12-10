@@ -7,6 +7,7 @@ import { CATEGORY_LABELS } from '../data/types';
 import { problemPath } from '../config/navigation';
 import DifficultyTag from './common/DifficultyTag';
 import NoteContent from './NoteContent';
+import { useInView } from '../hooks/useInView';
 import styles from './RecordCard.module.css';
 
 interface Props {
@@ -25,6 +26,8 @@ interface Props {
  */
 function RecordCard({ record, flat = false, onCategoryClick, onTagClick }: Props) {
   const hasNote = Boolean(record.hasNote);
+  // 题解解析与高亮开销较大：滚动到附近后再渲染，减少首屏工作量
+  const { ref: noteRef, inView: noteInView } = useInView<HTMLElement>();
 
   const title = (
     <Link to={problemPath(record.id)} className={styles.titleLink}>
@@ -75,11 +78,15 @@ function RecordCard({ record, flat = false, onCategoryClick, onTagClick }: Props
       </div>
 
       {hasNote && (
-        <section className={styles.noteSection}>
+        <section ref={noteRef} className={styles.noteSection}>
           <h4 className={styles.noteHeading}>
             <BookOutlined /> 题解
           </h4>
-          <NoteContent record={record} />
+          {noteInView ? (
+            <NoteContent record={record} />
+          ) : (
+            <div className={styles.notePending}>滚动到此处时加载题解</div>
+          )}
         </section>
       )}
     </div>
