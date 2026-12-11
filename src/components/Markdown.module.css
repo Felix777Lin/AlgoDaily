@@ -37,7 +37,7 @@
   margin: 0;
 }
 
-/* 左上角语言标签：不拦截点击，允许文字覆盖在代码上 */
+/* 左上角语言标签：默认隐藏，悬停代码块时与复制按钮一起出现 */
 .langLabel {
   position: absolute;
   top: 8px;
@@ -52,6 +52,8 @@
   font-weight: 500;
   line-height: 18px;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 
 /* 代码横向溢出时右缘渐隐，提示可以左右滚动 */
@@ -88,6 +90,9 @@
 }
 
 .codeBlock:hover .copyButton,
+.codeBlock:hover .langLabel,
+.codeBlock:focus-within .copyButton,
+.codeBlock:focus-within .langLabel,
 .copyButton:focus-visible {
   opacity: 1;
 }
@@ -97,9 +102,10 @@
   border-color: var(--color-primary-border);
 }
 
-/* 触屏设备没有 hover，按钮常显 */
+/* 触屏设备没有 hover，按钮与标签常显 */
 @media (hover: none) {
-  .copyButton {
+  .copyButton,
+  .langLabel {
     opacity: 1;
   }
 }
