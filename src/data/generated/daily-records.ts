@@ -4,6 +4,35 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261213-268A",
+    "title": "Games",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/268/A",
+    "category": "other",
+    "tags": [
+      "模拟"
+    ],
+    "date": "2026-12-13",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
+    "id": "daily-20261212-208A",
+    "title": "Dubstep",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/208/A",
+    "category": "other",
+    "tags": [
+      "模拟",
+      "字符串"
+    ],
+    "date": "2026-12-12",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261211-580A",
     "title": "Kefa and First Steps",
     "source": "Codeforces",
