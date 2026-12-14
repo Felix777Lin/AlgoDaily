@@ -4,6 +4,22 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261214-141A",
+    "title": "Amusing Joke",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/141/A",
+    "category": "other",
+    "tags": [
+      "模拟",
+      "字符串",
+      "排序"
+    ],
+    "date": "2026-12-14",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261213-268A",
     "title": "Games",
     "source": "Codeforces",
