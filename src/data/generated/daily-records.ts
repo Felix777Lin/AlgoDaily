@@ -4,6 +4,20 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261215-4A",
+    "title": "Watermelon",
+    "source": "其他",
+    "category": "other",
+    "tags": [
+      "枚举",
+      "数学"
+    ],
+    "date": "2026-12-15",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261214-141A",
     "title": "Amusing Joke",
     "source": "Codeforces",
