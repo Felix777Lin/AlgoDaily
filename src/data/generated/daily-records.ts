@@ -4,6 +4,21 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261216-723A",
+    "title": "The New Year: Meeting Friends",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/723/A",
+    "category": "other",
+    "tags": [
+      "模拟",
+      "数学"
+    ],
+    "date": "2026-12-16",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261215-4A",
     "title": "Watermelon",
     "source": "其他",
