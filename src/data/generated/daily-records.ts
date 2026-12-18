@@ -4,6 +4,35 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261218-630A",
+    "title": "Again Twenty Five!",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/630/A",
+    "category": "other",
+    "tags": [
+      "模拟",
+      "数论"
+    ],
+    "date": "2026-12-18",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
+    "id": "daily-20261217-427A",
+    "title": "Police Recruits",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/427/A",
+    "category": "other",
+    "tags": [
+      "模拟"
+    ],
+    "date": "2026-12-17",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261216-723A",
     "title": "The New Year: Meeting Friends",
     "source": "Codeforces",
