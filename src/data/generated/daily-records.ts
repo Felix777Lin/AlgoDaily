@@ -4,6 +4,21 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261221-381A",
+    "title": "Sereja and Dima",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/381/A",
+    "category": "other",
+    "tags": [
+      "模拟",
+      "双指针"
+    ],
+    "date": "2026-12-21",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261220-337A",
     "title": "Puzzles",
     "source": "Codeforces",
