@@ -4,6 +4,22 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261223-1903A",
+    "title": "Halloumi Boxes",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/1903/A",
+    "category": "other",
+    "tags": [
+      "暴力枚举",
+      "排序",
+      "贪心"
+    ],
+    "date": "2026-12-23",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261222-155A",
     "title": "I_love_%username%",
     "source": "Codeforces",
