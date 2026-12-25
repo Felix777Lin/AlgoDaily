@@ -4,6 +4,34 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261225-1475A",
+    "title": "Odd Divisor",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/1475/A",
+    "category": "other",
+    "tags": [
+      "数论"
+    ],
+    "date": "2026-12-25",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "900"
+  },
+  {
+    "id": "daily-20261224-1669A",
+    "title": "Division?",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/1669/A",
+    "category": "other",
+    "tags": [
+      "模拟"
+    ],
+    "date": "2026-12-24",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261223-1903A",
     "title": "Halloumi Boxes",
     "source": "Codeforces",
