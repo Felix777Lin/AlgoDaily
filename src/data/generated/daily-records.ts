@@ -4,6 +4,34 @@ import type { SolveRecord } from '../types';
 
 export const DAILY_RECORDS: SolveRecord[] = [
   {
+    "id": "daily-20261227-1676A",
+    "title": "Lucky?",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/1676/A",
+    "category": "other",
+    "tags": [
+      "模拟"
+    ],
+    "date": "2026-12-27",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
+    "id": "daily-20261226-732A",
+    "title": "Buy a Shovel",
+    "source": "Codeforces",
+    "url": "https://codeforces.com/problemset/problem/732/A",
+    "category": "other",
+    "tags": [
+      "模拟"
+    ],
+    "date": "2026-12-26",
+    "hasNote": true,
+    "difficulty": "easy",
+    "difficultyLabel": "800"
+  },
+  {
     "id": "daily-20261225-1475A",
     "title": "Odd Divisor",
     "source": "Codeforces",
